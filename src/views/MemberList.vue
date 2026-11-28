@@ -29,7 +29,12 @@
         v-model="search"
         search-placeholder="ابحث بالاسم أو الهاتف..."
         :filters="filterDefs"
-        :filters-values="{ grade: filterGrade, gender: filterGender, servant: filterServant }"
+        :filters-values="{
+          grade: filterGrade,
+          gender: filterGender,
+          address: filterAddress,
+          servant: filterServant
+        }"
         @update:filter="updateFilter"
         @clear="clearFilters"
       />
@@ -68,7 +73,7 @@
       </transition>
 
       <!-- Loading -->
-      <SkeletonTable v-if="loading" :rows="10" :columns="6" />
+      <SkeletonTable v-if="loading" :rows="10" :columns="7" />
 
       <!-- Empty -->
       <div v-else-if="filtered.length === 0" class="card">
@@ -102,7 +107,7 @@
                   <th class="text-right px-3 py-3 font-medium hidden lg:table-cell">المجموعة</th>
                   <th class="text-right px-3 py-3 font-medium hidden lg:table-cell">ولي الأمر</th>
                   <th class="text-right px-3 py-3 font-medium">الهاتف</th>
-                  <th class="text-right px-3 py-3 font-medium hidden xl:table-cell">البلد</th>
+                  <th class="text-right px-3 py-3 font-medium">البلد</th>
                   <th class="text-right px-3 py-3 font-medium hidden xl:table-cell">الخادم</th>
                   <th class="text-right px-3 py-3 font-medium">إجراءات</th>
                 </tr>
@@ -135,7 +140,7 @@
                   <td class="px-3 py-3 font-mono text-xs">
                     <span dir="ltr" class="text-navy/80">{{ m.parent_phone }}</span>
                   </td>
-                  <td class="px-3 py-3 text-xs text-navy/70 hidden xl:table-cell">{{ m.address || '—' }}</td>
+                  <td class="px-3 py-3 text-xs text-navy/70">{{ m.address || '—' }}</td>
                   <td class="px-3 py-3 text-xs text-navy/70 hidden xl:table-cell">{{ m.servant_name || '—' }}</td>
                   <td class="px-3 py-3">
                     <div class="flex items-center gap-1">
@@ -264,10 +269,18 @@ const successMessage = ref('')
 const search = ref('')
 const filterGrade = ref('')
 const filterGender = ref('')
+const filterAddress = ref('')
 const filterServant = ref('')
 const filterRisk = ref('')
 
 const pageSize = 10
+
+// قائمة البلدان المستخرجة ديناميكياً من الداتا (مرتبة أبجدياً بالعربي)
+const addressOptions = computed(() =>
+  [...new Set(members.value.map((m) => m.address).filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b, 'ar'))
+    .map((a) => ({ value: a, label: a }))
+)
 
 const filterDefs = computed(() => [
   {
@@ -284,6 +297,12 @@ const filterDefs = computed(() => [
       { value: 'male', label: 'ذكر' },
       { value: 'female', label: 'أنثى' },
     ],
+  },
+  {
+    key: 'address',
+    label: 'البلد',
+    placeholder: 'كل البلدان',
+    options: addressOptions.value,
   },
   {
     key: 'servant',
@@ -315,6 +334,7 @@ const filtered = computed(() => {
     if (q && !m.full_name?.toLowerCase().includes(q) && !m.parent_phone?.includes(q) && !m.member_phone?.includes(q)) return false
     if (filterGrade.value && m.grade !== filterGrade.value) return false
     if (filterGender.value && m.gender !== filterGender.value) return false
+    if (filterAddress.value && m.address !== filterAddress.value) return false
     if (filterServant.value && m.servant_id !== Number(filterServant.value)) return false
     if (filterRisk.value) {
       const r = riskMap.value[m.id]
@@ -328,13 +348,14 @@ const filtered = computed(() => {
 
 const { currentPage, totalPages, paginatedItems, nextPage, prevPage, goToPage, reset } = usePagination(filtered, { pageSize })
 
-watch([search, filterGrade, filterGender, filterServant, filterRisk], () => reset())
+watch([search, filterGrade, filterGender, filterAddress, filterServant, filterRisk], () => reset())
 
 const highRiskCount = computed(() => highRiskList.value.length)
 
 function updateFilter(key, value) {
   if (key === 'grade') filterGrade.value = value
   else if (key === 'gender') filterGender.value = value
+  else if (key === 'address') filterAddress.value = value
   else if (key === 'servant') filterServant.value = value
 }
 
@@ -358,6 +379,7 @@ function clearFilters() {
   search.value = ''
   filterGrade.value = ''
   filterGender.value = ''
+  filterAddress.value = ''
   filterServant.value = ''
   filterRisk.value = ''
 }
