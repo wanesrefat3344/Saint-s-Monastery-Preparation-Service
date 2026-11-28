@@ -8,7 +8,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['icon-192.png', 'icon-512.png'],
-      manifest: false, // بنستخدم manifest.webmanifest يدوياً
+      manifest: false,
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
         runtimeCaching: [
@@ -35,5 +35,15 @@ export default defineConfig({
       },
     }),
   ],
-  server: { port: 3000 },
+ server: {
+  port: 3000,
+  strictPort: true,
+  proxy: {
+    '/api': {
+      target: 'http://127.0.0.1:8787',
+      changeOrigin: true,
+      secure: false,
+    },
+  },
+},
 })

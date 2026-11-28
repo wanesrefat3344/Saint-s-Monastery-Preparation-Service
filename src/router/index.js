@@ -1,8 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import Login from '../views/Login.vue'
 import MemberCard from '../views/MemberCard.vue'
-
-import Dashboard from '../views/Dashboard.vue'
+import ServantsAttendanceMatrix from '../views/ServantsAttendanceMatrix.vue'
 import MyService from '../views/MyService.vue'
 import Team from '../views/Team.vue'
 import AttendanceReport from '../views/AttendanceReport.vue'
@@ -32,6 +31,8 @@ import ReadingForm from '../views/ReadingForm.vue'
 import ServantAttendance from '../views/ServantAttendance.vue'
 import ServantEvaluation from '../views/ServantEvaluation.vue'
 import ServantsActivity from '../views/ServantsActivity.vue'
+import Dashboard from '../views/Dashboard.vue'   // ✅ السطر الناقص
+
 const routes = [
   { path: '/members/:id/card', name: 'member-card', component: MemberCard, meta: { title: 'بطاقة المخدوم' } },
 
@@ -43,7 +44,7 @@ const routes = [
   { path: '/my-service', name: 'my-service', component: MyService, meta: { title: 'خدمتي' } },
   { path: '/team', name: 'team', component: Team, meta: { adminOnly: true, title: 'الفريق' } },
   { path: '/team/:id', name: 'team-servant', component: ServantDetails, meta: { adminOnly: true, title: 'تفاصيل الخادم' } },
-
+{ path: '/admin/servants-attendance-matrix', name: 'servants-attendance-matrix', component: ServantsAttendanceMatrix, meta: { adminOnly: true, title: 'مصفوفة حضور الخدام' } },
   { path: '/members', name: 'members', component: MemberList, meta: { title: 'قائمة المخدومين' } },
   { path: '/members/new', name: 'member-new', component: MemberForm, meta: { title: 'تسجيل مخدوم' } },
   { path: '/members/:id', name: 'member-details', component: MemberDetails, meta: { title: 'تفاصيل المخدوم' } },
@@ -59,7 +60,6 @@ const routes = [
   { path: '/groups/:id/challenges', name: 'group-challenges', component: GroupChallenges, meta: { title: 'تحديات المجموعة' } },
   { path: '/leaders-approval', name: 'leaders-approval', component: LeadersApproval, meta: { adminOnly: true, title: 'ترشيحات الليدز' } },
 { path: '/attendance-report', name: 'attendance-report', component: AttendanceReport, meta: { title: 'تقرير الحضور' } },
-  // ✅ شيلنا adminOnly من /servants
   { path: '/servants', name: 'servants', component: ServantsList, meta: { title: 'الخدام' } },
   { path: '/servants/:id', name: 'servant-details', component: ServantDetails, meta: { adminOnly: true, title: 'بروفايل الخادم' } },
   { path: '/servants-approval', name: 'servants-approval', component: ServantsApproval, meta: { adminOnly: true, title: 'طلبات إضافة خدام' } },

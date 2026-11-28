@@ -2,10 +2,10 @@
   <div class="min-h-screen bg-page" dir="rtl">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-5 sm:pt-8 pb-28 lg:pb-12">
 
-      <!-- الشريط العلوي -->
-      <div class="flex items-center justify-between gap-3 mb-5">
-        <p class="text-sm text-navy/60">{{ todayLabel }}</p>
-        <div class="flex items-center gap-2">
+      <!-- الشريط العلوي (pe-14 بيسيب مكان لجرس الإشعارات العايم) -->
+      <div class="flex flex-wrap items-center justify-between gap-2 sm:gap-3 mb-5 pe-14 sm:pe-16">
+        <p class="text-sm text-navy/60 truncate max-w-[60%] sm:max-w-none">{{ todayLabel }}</p>
+        <div class="flex items-center gap-2 shrink-0">
           <ThemeToggle />
           <button
             @click="logout"
@@ -45,13 +45,13 @@
         <!-- تنبيه: جزء من الطلبات فشل -->
         <div
           v-if="failedRequests.length"
-          class="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-danger/30 bg-danger/5 px-4 py-3 text-sm"
+          class="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 rounded-2xl border border-danger/30 bg-danger/5 px-4 py-3 text-sm"
           role="alert"
         >
           <span class="text-navy">
             تعذّر تحميل: {{ failedRequests.join('، ') }}. بعض الأرقام ممكن تكون ناقصة.
           </span>
-          <button @click="loadData" class="shrink-0 font-semibold text-brand hover:underline">إعادة المحاولة</button>
+          <button @click="loadData" class="shrink-0 self-start sm:self-auto font-semibold text-brand hover:underline">إعادة المحاولة</button>
         </div>
 
         <!-- الهيرو -->
@@ -61,7 +61,7 @@
 
           <div class="relative flex flex-col-reverse lg:flex-row lg:items-center justify-between gap-8">
             <div class="min-w-0">
-              <div class="flex items-center gap-2 mb-4">
+              <div class="flex flex-wrap items-center gap-2 mb-4">
                 <span class="inline-flex items-center rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">{{ roleLabel }}</span>
                 <span class="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">
                   <span class="w-1.5 h-1.5 rounded-full" :class="healthColor?.dot"></span>
