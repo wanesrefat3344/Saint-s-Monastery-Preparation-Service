@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-page py-10 px-4 pb-28" dir="rtl">
+  <div class="min-h-screen bg-page py-10 px-4 pb-44 md:pb-28" dir="rtl">
     <div class="max-w-3xl mx-auto">
 
       <!-- Header -->
@@ -144,7 +144,8 @@
       </form>
     </div>
 
-    <div class="fixed bottom-0 inset-x-0 z-20 bg-card/95 backdrop-blur border-t border-border">
+    <!-- شريط الأزرار: مرفوع فوق القائمة السفلية في الموبايل -->
+    <div class="save-bar fixed inset-x-0 z-20 bg-card/95 backdrop-blur border-t border-border">
       <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-end gap-3">
         <button type="button" @click="resetForm" :disabled="loading" class="btn-cancel">إلغاء</button>
         <button type="button" @click="submitForm" :disabled="loading" class="btn-success flex items-center gap-2">
@@ -324,5 +325,16 @@ onMounted(loadData)
 .fade-enter-from,
 .fade-leave-to {
   opacity: 0;
+}
+
+/* رفع شريط الحفظ فوق القائمة السفلية في الموبايل
+   64px = ارتفاع القائمة السفلية (عدّله لو القائمة عندك ارتفاعها مختلف) */
+.save-bar {
+  bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+}
+@media (min-width: 768px) {
+  .save-bar {
+    bottom: 0;
+  }
 }
 </style>
