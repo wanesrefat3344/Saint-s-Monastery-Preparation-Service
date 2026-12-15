@@ -36,8 +36,10 @@
             <label class="text-xs text-navy/60 block mb-1">نوع الاجتماع</label>
             <select v-model="filters.meetingType" class="input w-full" @change="loadData">
               <option value="">الكل</option>
-              <option value="general">عام</option>
-              <option value="group">مجموعة</option>
+              <option value="social">اجتماع عام</option>
+              <option value="prep">إعدادي</option>
+              <option value="youth">شباب</option>
+              <option value="other">أخرى</option>
             </select>
           </div>
           <div>
@@ -250,7 +252,7 @@ function levelLabel(stats) {
 }
 
 function meetingTypeLabel(t) {
-  return { general: 'عام', group: 'مجموعة' }[t] || t
+  return { social: 'عام', prep: 'إعدادي', youth: 'شباب', other: 'أخرى' }[t] || t
 }
 
 function formatDate(d) {
@@ -344,4 +346,3 @@ async function loadData() {
 
 onMounted(loadData)
 </script>
-
