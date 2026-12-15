@@ -67,13 +67,22 @@
               </div>
             </div>
           </div>
-          <button
-            @click="goBack"
-            class="shrink-0 inline-flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm text-navy/70 hover:text-brand hover:border-brand/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
-          >
-            <Icon name="arrow-right" class="w-4 h-4" />
-            رجوع
-          </button>
+         <div class="shrink-0 flex items-center gap-2">
+  <router-link
+    :to="`/servants/${servant.id}/card`"
+    class="inline-flex items-center gap-2 rounded-lg bg-brand px-3 py-2 text-sm text-white font-medium hover:opacity-90 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+  >
+    🪪 الكارنيه
+  </router-link>
+
+  <button
+    @click="goBack"
+    class="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm text-navy/70 hover:text-brand hover:border-brand/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+  >
+    <Icon name="arrow-right" class="w-4 h-4" />
+    رجوع
+  </button>
+</div>
         </header>
 
         <section

@@ -70,6 +70,10 @@ const routes = [
   { path: '/reading-books', name: 'reading-books', component: ReadingBooksList, meta: { adminOnly: true, title: 'أسفار القراءة' } },
   { path: '/readings', name: 'readings', component: ReadingsList, meta: { public: true, title: 'القراءات' } },
   { path: '/readings/new', name: 'reading-new', component: ReadingForm, meta: { title: 'تسجيل قراءة' } },
+{
+  path: '/servants/:id/card',
+  component: () => import('../views/ServantCard.vue'),
+},
 ]
 
 const router = createRouter({
