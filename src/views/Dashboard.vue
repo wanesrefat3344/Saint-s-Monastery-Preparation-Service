@@ -197,6 +197,18 @@
                     <Icon name="phone" class="w-3.5 h-3.5" />
                     اتصال
                   </a>
+                  <a
+  v-if="waOf(m)"
+  :href="waOf(m)"
+  target="_blank"
+  rel="noopener"
+  @click="openLog(m, 'whatsapp')"
+  class="shrink-0 inline-flex items-center rounded-lg bg-success/10 text-success hover:bg-success hover:text-white px-3 py-2 text-xs font-semibold transition-colors"
+>واتساب</a>
+<button
+  @click="openLog(m, 'call')"
+  class="shrink-0 rounded-lg border border-border px-3 py-2 text-xs font-semibold text-navy/70 hover:border-brand hover:text-brand transition-colors"
+>سجّل</button>
                 </div>
               </li>
             </ul>
@@ -378,6 +390,45 @@
           </div>
         </section>
       </div>
+    <div
+  v-if="logging"
+  class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 p-4"
+  @click.self="logging = null"
+>
+  <div class="w-full max-w-md rounded-3xl bg-card p-6 shadow-xl">
+    <h3 class="text-base font-bold text-navy mb-1">تسجيل افتقاد</h3>
+    <p class="text-sm text-navy/60 mb-4">{{ nameOf(logging.member) }}</p>
+
+    <div class="grid grid-cols-2 gap-2 mb-4">
+      <button
+        v-for="r in RESULTS"
+        :key="r"
+        @click="logForm.result = r"
+        class="rounded-xl border px-3 py-2.5 text-sm font-medium transition-colors"
+        :class="logForm.result === r ? 'border-brand bg-brand/10 text-brand' : 'border-border text-navy/70'"
+      >{{ r }}</button>
+    </div>
+
+    <input
+      v-model="logForm.note"
+      maxlength="200"
+      placeholder="ملاحظة (اختياري)"
+      class="w-full rounded-xl border border-border bg-page px-4 py-2.5 text-sm text-navy mb-4 focus:outline-none focus:ring-2 focus:ring-brand/40"
+    />
+
+    <div class="flex gap-2">
+      <button
+        @click="saveLog"
+        :disabled="saving"
+        class="flex-1 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+      >{{ saving ? 'بيحفظ…' : 'حفظ' }}</button>
+      <button
+        @click="logging = null"
+        class="rounded-xl border border-border px-4 py-2.5 text-sm text-navy/70"
+      >إلغاء</button>
+    </div>
+  </div>
+</div>
     </div>
 
     <!-- شريط التنقل السفلي (موبايل) -->
@@ -420,6 +471,7 @@ import { useCalculations } from '../composables/useCalculations'
 import { MAX_DASHBOARD_ROWS, ROLE_LABELS } from '../constants/app'
 import Skeleton from '../components/Skeleton.vue'
 import BirthdayCard from '../components/BirthdayCard.vue'
+import { waLink, followupMessage } from '../utils/whatsapp'
 import {
   getBirthdaysForMonth,
   MONTHS_AR,
@@ -578,7 +630,39 @@ const fullList = computed(() => {
 })
 const visibleList = computed(() => fullList.value.slice(0, MAX_DASHBOARD_ROWS))
 const hiddenCount = computed(() => Math.max(0, fullList.value.length - MAX_DASHBOARD_ROWS))
+const waOf = (m) => waLink(phoneOf(m), followupMessage(nameOf(m)))
 
+const logging = ref(null)
+const logForm = ref({ result: 'تم الرد', note: '' })
+const saving = ref(false)
+const RESULTS = ['تم الرد', 'مردش', 'هيرجع يكلمنا', 'أخرى']
+
+const openLog = (member, method) => {
+  logging.value = { member, method }
+  logForm.value = { result: 'تم الرد', note: '' }
+}
+
+async function saveLog() {
+  saving.value = true
+  try {
+    const today = new Date().toISOString().slice(0, 10)
+    const result = logForm.value.note
+      ? `${logForm.value.result} - ${logForm.value.note}`
+      : logForm.value.result
+    await api.post('/followups', {
+      member_id: logging.value.member.id,
+      date: today,
+      method: logging.value.method,
+      result,
+    })
+    logging.value = null
+    await loadData()
+  } catch (e) {
+    alert('تعذّر الحفظ، جرّب تاني')
+  } finally {
+    saving.value = false
+  }
+}
 const nameOf = (m) => m.name || m.full_name || 'بدون اسم'
 const phoneOf = (m) => m.parent_phone || m.member_phone || m.phone || m.mobile || ''
 const metaOf = (m) => {
