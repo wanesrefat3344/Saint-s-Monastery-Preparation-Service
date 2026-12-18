@@ -1,15 +1,15 @@
 <template>
   <div class="min-h-screen bg-page" dir="rtl">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-5 sm:pt-8 pb-28 lg:pb-12">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-5 sm:pt-8 pb-28 lg:pb-12">
 
-      <!-- الشريط العلوي (pe-14 بيسيب مكان لجرس الإشعارات العايم) -->
-      <div class="flex flex-wrap items-center justify-between gap-2 sm:gap-3 mb-5 pe-14 sm:pe-16">
-        <p class="text-sm text-navy/60 truncate max-w-[60%] sm:max-w-none">{{ todayLabel }}</p>
+      <!-- الشريط العلوي -->
+      <div class="flex items-center justify-between gap-3 mb-8 pe-14 sm:pe-16">
+        <p class="text-sm text-navy/50 truncate">{{ todayLabel }}</p>
         <div class="flex items-center gap-2 shrink-0">
           <ThemeToggle />
           <button
             @click="logout"
-            class="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-sm text-navy/70 hover:text-danger hover:border-danger/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+            class="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-navy/60 hover:text-danger hover:bg-danger/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
             aria-label="تسجيل الخروج"
           >
             <Icon name="logout" class="w-4 h-4" />
@@ -20,124 +20,112 @@
 
       <!-- التحميل -->
       <div v-if="loading" class="space-y-4 animate-pulse motion-reduce:animate-none">
-        <div class="h-64 rounded-[28px] bg-navy/5"></div>
+        <div class="h-40 rounded-3xl bg-navy/5"></div>
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <div v-for="n in 4" :key="n" class="h-24 rounded-2xl bg-navy/5"></div>
         </div>
-        <div class="h-56 rounded-3xl bg-navy/5"></div>
+        <div class="h-64 rounded-3xl bg-navy/5"></div>
       </div>
 
       <!-- خطأ -->
-      <div v-else-if="error" class="rounded-3xl border border-danger/30 bg-danger/5 p-10 text-center">
+      <div v-else-if="error" class="rounded-3xl bg-danger/5 p-10 text-center">
         <div class="mx-auto mb-4 w-14 h-14 rounded-2xl bg-danger/10 text-danger flex items-center justify-center">
           <Icon name="alert" class="w-7 h-7" />
         </div>
         <p class="text-navy font-bold mb-1">مقدرناش نحمّل البيانات</p>
         <p class="text-sm text-navy/60 mb-5">اتأكد من الاتصال بالنت وجرّب تاني.</p>
-        <button @click="loadData" class="rounded-xl bg-brand px-6 py-2.5 text-sm font-semibold text-white hover:opacity-90 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40">
+        <button @click="loadData" class="rounded-xl bg-brand px-6 py-2.5 text-sm font-semibold text-white hover:opacity-90 transition-opacity">
           إعادة المحاولة
         </button>
       </div>
 
-      <!-- المحتوى -->
       <div v-else>
 
-        <!-- تنبيه: جزء من الطلبات فشل -->
+        <!-- تنبيه فشل جزئي -->
         <div
           v-if="failedRequests.length"
-          class="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 rounded-2xl border border-danger/30 bg-danger/5 px-4 py-3 text-sm"
+          class="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-danger/5 px-4 py-3 text-sm"
           role="alert"
         >
-          <span class="text-navy">
-            تعذّر تحميل: {{ failedRequests.join('، ') }}. بعض الأرقام ممكن تكون ناقصة.
-          </span>
-          <button @click="loadData" class="shrink-0 self-start sm:self-auto font-semibold text-brand hover:underline">إعادة المحاولة</button>
+          <span class="text-navy">تعذّر تحميل: {{ failedRequests.join('، ') }}. بعض الأرقام ممكن تكون ناقصة.</span>
+          <button @click="loadData" class="font-semibold text-brand hover:underline">إعادة المحاولة</button>
         </div>
 
-        <!-- الهيرو -->
-        <section class="relative overflow-hidden rounded-[28px] bg-brand text-white p-6 sm:p-9 mb-4 shadow-lg">
-          <div class="pointer-events-none absolute -top-24 -start-16 w-72 h-72 rounded-full bg-white/[0.07]"></div>
-          <div class="pointer-events-none absolute -bottom-32 end-1/3 w-80 h-80 rounded-full bg-white/[0.05]"></div>
+        <!-- الترحيب -->
+        <section class="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-6 mb-8">
+          <div class="min-w-0">
+            <p class="text-sm text-navy/50 mb-1">{{ greeting }} · {{ roleLabel }}</p>
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-navy truncate">أهلاً {{ user?.name || 'بك' }}</h1>
+            <p class="text-navy/60 mt-2 text-[15px] leading-relaxed max-w-md">{{ heroSentence }}</p>
 
-          <div class="relative flex flex-col-reverse lg:flex-row lg:items-center justify-between gap-8">
-            <div class="min-w-0">
-              <div class="flex flex-wrap items-center gap-2 mb-4">
-                <span class="inline-flex items-center rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">{{ roleLabel }}</span>
-                <span class="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">
-                  <span class="w-1.5 h-1.5 rounded-full" :class="healthColor?.dot"></span>
-                  الخدمة {{ healthLabel }}
-                </span>
-              </div>
-              <p class="text-white/75 text-sm mb-1">{{ greeting }}</p>
-              <h1 class="text-3xl sm:text-4xl font-extrabold leading-tight truncate">
-                أهلاً {{ user?.name || 'بك' }}
-              </h1>
-              <p class="text-white/80 mt-3 max-w-md text-[15px] leading-relaxed">{{ heroSentence }}</p>
-
-              <div class="flex flex-wrap items-center gap-3 mt-6">
-                <router-link
-                  to="/attendance"
-                  class="inline-flex items-center gap-2 rounded-xl bg-white text-brand px-5 py-3 text-sm font-bold shadow-sm hover:shadow-md hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-brand"
-                >
-                  <Icon name="check" class="w-4 h-4" />
-                  تسجيل الحضور
-                </router-link>
-                <router-link
-                  to="/members/new"
-                  class="inline-flex items-center gap-2 rounded-xl bg-white/15 hover:bg-white/25 px-5 py-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
-                >
-                  <Icon name="plus" class="w-4 h-4" />
-                  تسجيل مخدوم
-                </router-link>
-              </div>
+            <div class="flex flex-wrap items-center gap-2.5 mt-5">
+              <router-link
+                to="/attendance"
+                class="inline-flex items-center gap-2 rounded-xl bg-brand text-white px-5 py-2.5 text-sm font-bold hover:opacity-90 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:ring-offset-2"
+              >
+                <Icon name="check" class="w-4 h-4" />
+                تسجيل الحضور
+              </router-link>
+              <router-link
+                to="/members/new"
+                class="inline-flex items-center gap-2 rounded-xl bg-card border border-border text-navy px-5 py-2.5 text-sm font-semibold hover:border-brand/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+              >
+                <Icon name="plus" class="w-4 h-4" />
+                تسجيل مخدوم
+              </router-link>
             </div>
+          </div>
 
-            <!-- دايرة الصحة -->
-            <div class="relative w-36 h-36 sm:w-44 sm:h-44 shrink-0 self-center">
+          <!-- صحة الخدمة -->
+          <div class="flex items-center gap-4 self-start sm:self-center rounded-3xl bg-card border border-border px-5 py-4">
+            <div class="relative w-20 h-20 shrink-0">
               <svg viewBox="0 0 100 100" class="w-full h-full -rotate-90" aria-hidden="true">
-                <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="7" class="text-white/20" />
+                <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="9" class="text-navy/10" />
                 <circle
-                  cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"
-                  class="text-white motion-reduce:!transition-none"
+                  cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"
+                  class="text-brand motion-reduce:!transition-none"
                   :stroke-dasharray="RING_C"
                   :stroke-dashoffset="ringOffset"
                   style="transition: stroke-dashoffset 0.9s ease"
                 />
               </svg>
-              <div class="absolute inset-0 flex flex-col items-center justify-center">
-                <span class="text-4xl sm:text-5xl font-extrabold tabular-nums leading-none">{{ healthScore }}</span>
-                <span class="text-xs text-white/70 mt-1.5">صحة الخدمة</span>
-              </div>
+              <span class="absolute inset-0 flex items-center justify-center text-2xl font-extrabold text-navy tabular-nums">{{ healthScore }}</span>
+            </div>
+            <div>
+              <p class="text-sm font-bold text-navy">صحة الخدمة</p>
+              <p class="text-xs text-navy/55 mt-1 flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full" :class="healthColor?.dot"></span>
+                {{ healthLabel }}
+              </p>
             </div>
           </div>
         </section>
 
         <!-- الإحصائيات -->
-        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-8">
           <Stat label="إجمالي المخدومين" :value="members.length" icon="users" />
           <Stat label="حضور الأسبوع" :value="`${attendanceRate}%`" icon="chart" :tone="attendanceRate >= 70 ? 'ok' : 'danger'" :progress="Number(attendanceRate) || 0" />
           <Stat label="غايبين 3 مرات" :value="consecutiveAbsentCount" icon="alert" :tone="consecutiveAbsentCount ? 'danger' : 'muted'" />
           <Stat label="محتاجين افتقاد" :value="needsFollowupCount" icon="phone" :tone="needsFollowupCount ? 'gold' : 'muted'" />
         </section>
 
-        <!-- محتاج انتباهك + اختصارات -->
+        <!-- الانتباه + أعياد الميلاد -->
         <section class="grid grid-cols-1 lg:grid-cols-5 gap-4 mb-10">
 
           <!-- محتاج انتباهك -->
-          <div class="lg:col-span-3 rounded-3xl border border-border bg-card shadow-sm">
+          <div class="lg:col-span-3 rounded-3xl border border-border bg-card">
             <div class="flex items-center justify-between gap-3 px-5 sm:px-6 pt-5">
               <h2 class="text-base font-bold text-navy">محتاج انتباهك</h2>
               <router-link
                 v-if="needsFollowupCount > 0"
                 to="/followups"
-                class="inline-flex items-center gap-1 text-sm font-medium text-brand hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 rounded"
+                class="inline-flex items-center gap-1 text-sm font-medium text-brand hover:underline rounded"
               >
                 فتح الافتقاد
                 <Icon name="chevron" class="w-4 h-4" />
               </router-link>
             </div>
 
-            <!-- تبويبات -->
             <div v-if="alertCount" class="px-5 sm:px-6 mt-4">
               <div class="inline-flex rounded-xl bg-page p-1 text-sm" role="tablist" aria-label="أقسام الانتباه">
                 <button
@@ -163,7 +151,6 @@
               </div>
             </div>
 
-            <!-- فاضي -->
             <div v-if="!alertCount" class="px-6 py-12 text-center">
               <div class="mx-auto mb-3 w-12 h-12 rounded-2xl bg-success/10 text-success flex items-center justify-center">
                 <Icon name="check" class="w-6 h-6" />
@@ -176,7 +163,6 @@
               مفيش حد في القايمة دي.
             </div>
 
-            <!-- القايمة -->
             <ul v-else class="px-3 sm:px-4 pt-3 pb-4">
               <li v-for="m in visibleList" :key="m.id">
                 <div class="flex items-center gap-3 rounded-2xl px-2 sm:px-3 py-2.5 hover:bg-page transition-colors">
@@ -188,27 +174,29 @@
                     <p class="text-sm font-semibold text-navy truncate">{{ nameOf(m) }}</p>
                     <p class="text-xs text-navy/50 mt-0.5">{{ metaOf(m) }}</p>
                   </div>
-                  <a
-                    v-if="phoneOf(m)"
-                    :href="`tel:${phoneOf(m)}`"
-                    class="shrink-0 inline-flex items-center gap-1.5 rounded-lg bg-brand/10 text-brand hover:bg-brand hover:text-white px-3 py-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
-                    :aria-label="`اتصال بـ ${nameOf(m)}`"
-                  >
-                    <Icon name="phone" class="w-3.5 h-3.5" />
-                    اتصال
-                  </a>
-                  <a
-  v-if="waOf(m)"
-  :href="waOf(m)"
-  target="_blank"
-  rel="noopener"
-  @click="openLog(m, 'whatsapp')"
-  class="shrink-0 inline-flex items-center rounded-lg bg-success/10 text-success hover:bg-success hover:text-white px-3 py-2 text-xs font-semibold transition-colors"
->واتساب</a>
-<button
-  @click="openLog(m, 'call')"
-  class="shrink-0 rounded-lg border border-border px-3 py-2 text-xs font-semibold text-navy/70 hover:border-brand hover:text-brand transition-colors"
->سجّل</button>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <a
+                      v-if="phoneOf(m)"
+                      :href="`tel:${phoneOf(m)}`"
+                      class="w-9 h-9 inline-flex items-center justify-center rounded-xl bg-brand/10 text-brand hover:bg-brand hover:text-white transition-colors"
+                      :aria-label="`اتصال بـ ${nameOf(m)}`"
+                      :title="'اتصال'"
+                    >
+                      <Icon name="phone" class="w-4 h-4" />
+                    </a>
+                    <a
+                      v-if="waOf(m)"
+                      :href="waOf(m)"
+                      target="_blank"
+                      rel="noopener"
+                      @click="openLog(m, 'whatsapp')"
+                      class="h-9 inline-flex items-center rounded-xl bg-success/10 text-success hover:bg-success hover:text-white px-3 text-xs font-semibold transition-colors"
+                    >واتساب</a>
+                    <button
+                      @click="openLog(m, 'call')"
+                      class="h-9 rounded-xl border border-border px-3 text-xs font-semibold text-navy/70 hover:border-brand hover:text-brand transition-colors"
+                    >سجّل</button>
+                  </div>
                 </div>
               </li>
             </ul>
@@ -223,131 +211,50 @@
             </div>
           </div>
 
-          <!-- اختصارات -->
-          <div class="lg:col-span-2 rounded-3xl border border-border bg-card shadow-sm p-5 sm:p-6">
-            <h2 class="text-base font-bold text-navy mb-3">اختصارات</h2>
-            <div class="space-y-1.5">
-              <router-link
-                v-for="s in shortcuts"
-                :key="s.to"
-                :to="s.to"
-                class="group flex items-center gap-3 rounded-2xl px-3 py-3 hover:bg-page transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
-              >
-                <span class="w-10 h-10 shrink-0 rounded-xl flex items-center justify-center transition-colors" :class="s.tint">
-                  <Icon :name="s.icon" class="w-[18px] h-[18px]" />
-                </span>
-                <span class="min-w-0 flex-1">
-                  <span class="block text-sm font-semibold text-navy group-hover:text-brand transition-colors">{{ s.label }}</span>
-                  <span class="block text-xs text-navy/50 mt-0.5 truncate">{{ s.desc }}</span>
-                </span>
-                <Icon name="chevron" class="w-4 h-4 shrink-0 text-navy/25 group-hover:text-brand transition-colors" />
-              </router-link>
-            </div>
-          </div>
-        </section>
-
-        <!-- أعياد ميلاد الشهر -->
-        <section class="mb-8">
-          <div class="flex flex-col sm:flex-row items-center justify-between gap-3 mb-4">
-            <div class="flex items-center gap-2">
-              <h2 class="text-lg font-bold text-navy flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-gold"></span>
-                أعياد ميلاد {{ currentMonthLabel }}
-              </h2>
-              <span
-                v-if="birthdaysForMonth.length > 0"
-                class="inline-flex items-center gap-1 rounded bg-gold/20 text-gold text-xs font-medium px-2.5 py-0.5 whitespace-nowrap"
-              >
-                {{ birthdaysForMonth.length }} عيد هذا الشهر
-              </span>
-            </div>
-
-            <!-- اختيار الشهر -->
-            <div class="relative flex flex-col sm:flex-row items-center gap-2">
-              <button
-                v-if="selectedMonth > 1"
-                @click="selectedMonth = selectedMonth - 1"
-                class="shrink-0 rounded-lg bg-card p-1.5 hover:bg-gold/10 hover:text-gold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40"
-                aria-label="الشهر السابق"
-              >
-                <Icon name="chevron" class="w-4 h-4 rotate-180" />
-              </button>
-
-              <div class="flex flex-wrap gap-1 z-10">
-                <template v-for="(month, i) in MONTHS_AR" :key="i">
-                  <button
-                    v-if="i >= selectedMonth - 3 && i <= selectedMonth + 1"
-                    @click="selectedMonth = i + 1"
-                    class="inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors cursor-pointer"
-                    :class="selectedMonth === i + 1
-                      ? 'bg-gold/20 text-gold border-gold/50'
-                      : 'bg-navy/5 text-navy/50 border-transparent hover:text-navy'"
-                    :title="month"
-                  >
-                    {{ month }}
-                  </button>
-                </template>
+          <!-- أعياد الميلاد -->
+          <div class="lg:col-span-2 rounded-3xl border border-border bg-card p-5 sm:p-6">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <h2 class="text-base font-bold text-navy">أعياد ميلاد {{ currentMonthLabel }}</h2>
+              <div class="flex items-center gap-1">
+                <button
+                  @click="selectedMonth = selectedMonth > 1 ? selectedMonth - 1 : 12"
+                  class="rounded-lg p-1.5 text-navy/50 hover:bg-gold/10 hover:text-gold transition-colors"
+                  aria-label="الشهر السابق"
+                >
+                  <Icon name="chevron" class="w-4 h-4 rotate-180" />
+                </button>
+                <button
+                  @click="selectedMonth = selectedMonth < 12 ? selectedMonth + 1 : 1"
+                  class="rounded-lg p-1.5 text-navy/50 hover:bg-gold/10 hover:text-gold transition-colors"
+                  aria-label="الشهر التالي"
+                >
+                  <Icon name="chevron" class="w-4 h-4" />
+                </button>
               </div>
+            </div>
 
-              <select
-                v-model="selectedMonth"
-                class="shrink-0 hidden sm:block rounded-xl border border-border bg-card ps-4 pe-8 py-2.5 text-sm text-navy focus:outline-none focus:ring-2 focus:ring-brand/40 focus:border-brand/50 transition cursor-pointer"
-                aria-label="اختر الشهر"
-              >
-                <option v-for="(month, i) in MONTHS_AR" :key="i" :value="i + 1">
-                  {{ month }}
-                </option>
-              </select>
-
+            <div v-if="!birthdaysForMonth.length" class="py-8 text-center">
+              <span class="text-3xl">🎂</span>
+              <p class="text-sm text-navy/60 mt-2">مفيش أعياد ميلاد في الشهر ده.</p>
               <button
-                v-if="selectedMonth < MONTHS_AR.length"
-                @click="selectedMonth = selectedMonth + 1"
-                class="shrink-0 rounded-lg bg-card p-1.5 hover:bg-gold/10 hover:text-gold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40"
-                aria-label="الشهر التالي"
+                v-if="selectedMonth !== getCurrentMonth()"
+                @click="selectedMonth = getCurrentMonth()"
+                class="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline"
               >
-                <Icon name="chevron" class="w-4 h-4" />
+                <Icon name="refresh" class="w-4 h-4" />
+                الرجوع للشهر الحالي
               </button>
             </div>
-          </div>
 
-          <!-- Loading Skeleton -->
-          <div
-            v-if="birthdaysLoading"
-            class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 animate-pulse motion-reduce:animate-none"
-          >
-            <Skeleton v-for="n in 5" :key="n" class="h-16 rounded-xl" />
-          </div>
-
-          <!-- Empty State -->
-          <div v-else-if="!birthdaysForMonth.length" class="rounded-2xl bg-card p-6 text-center">
-            <div class="w-14 h-14 rounded-2xl bg-gold/10 text-gold flex items-center justify-center mx-auto mb-3">
-              <span class="text-3xl">🎂</span>
+            <div v-else class="space-y-2.5 max-h-80 overflow-y-auto">
+              <BirthdayCard v-for="m in birthdaysForMonth" :key="m.id" :m="m" />
             </div>
-            <h3 class="text-base font-semibold text-navy mb-2">مفيش أعياد ميلاد في {{ currentMonthLabel }}</h3>
-            <p class="text-navy/60 mb-4">مفيش مخدومين عيد ميلادهم في الشهر ده.</p>
-            <button
-              v-if="selectedMonth !== getCurrentMonth()"
-              @click="selectedMonth = getCurrentMonth()"
-              class="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white hover:opacity-90 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
-            >
-              <Icon name="refresh" class="w-4 h-4" />
-              الرجوع للشهر الحالي
-            </button>
-          </div>
-
-          <!-- Birthdays Grid -->
-          <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            <BirthdayCard
-              v-for="m in birthdaysForMonth"
-              :key="m.id"
-              :m="m"
-            />
           </div>
         </section>
 
         <!-- كل الأقسام -->
         <section>
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
             <h2 class="text-lg font-bold text-navy">كل الأقسام</h2>
             <label class="relative block sm:w-72">
               <span class="sr-only">ابحث في الأقسام</span>
@@ -365,70 +272,73 @@
             <p class="text-sm text-navy/60">مفيش قسم بالاسم ده. جرّب كلمة تانية.</p>
           </div>
 
-          <div v-for="group in filteredGroups" :key="group.title" class="mb-7 last:mb-0">
+          <div v-for="group in filteredGroups" :key="group.title" class="mb-6 last:mb-0">
             <h3 class="text-sm font-semibold text-navy/50 mb-3 px-1">{{ group.title }}</h3>
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
               <router-link
                 v-for="l in group.items"
                 :key="l.to"
                 :to="l.to"
-                class="group relative flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 hover:border-brand/50 hover:shadow-md hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+                class="group relative flex items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3 hover:border-brand/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
               >
-                <span class="w-10 h-10 rounded-xl bg-page text-navy/70 group-hover:bg-brand group-hover:text-white transition-colors flex items-center justify-center">
+                <span class="w-10 h-10 shrink-0 rounded-xl bg-page text-navy/70 group-hover:bg-brand group-hover:text-white transition-colors flex items-center justify-center">
                   <Icon :name="l.icon" class="w-[18px] h-[18px]" />
                 </span>
-                <span class="min-w-0">
+                <span class="min-w-0 flex-1">
                   <span class="block text-sm font-bold text-navy">{{ l.label }}</span>
                   <span class="block text-xs text-navy/50 mt-0.5 truncate">{{ l.desc }}</span>
                 </span>
                 <span
                   v-if="l.badge"
-                  class="absolute top-3 end-3 min-w-[22px] text-center bg-danger text-white text-[11px] font-bold px-1.5 py-0.5 rounded-full tabular-nums"
+                  class="min-w-[22px] text-center bg-danger text-white text-[11px] font-bold px-1.5 py-0.5 rounded-full tabular-nums"
                 >{{ l.badge }}</span>
               </router-link>
             </div>
           </div>
         </section>
       </div>
+    </div>
+
+    <!-- نافذة تسجيل الافتقاد -->
     <div
-  v-if="logging"
-  class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 p-4"
-  @click.self="logging = null"
->
-  <div class="w-full max-w-md rounded-3xl bg-card p-6 shadow-xl">
-    <h3 class="text-base font-bold text-navy mb-1">تسجيل افتقاد</h3>
-    <p class="text-sm text-navy/60 mb-4">{{ nameOf(logging.member) }}</p>
+      v-if="logging"
+      class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 p-4"
+      @click.self="logging = null"
+    >
+      <div class="w-full max-w-md rounded-3xl bg-card p-6 shadow-xl">
+        <h3 class="text-base font-bold text-navy mb-1">تسجيل افتقاد</h3>
+        <p class="text-sm text-navy/60 mb-4">{{ nameOf(logging.member) }}</p>
 
-    <div class="grid grid-cols-2 gap-2 mb-4">
-      <button
-        v-for="r in RESULTS"
-        :key="r"
-        @click="logForm.result = r"
-        class="rounded-xl border px-3 py-2.5 text-sm font-medium transition-colors"
-        :class="logForm.result === r ? 'border-brand bg-brand/10 text-brand' : 'border-border text-navy/70'"
-      >{{ r }}</button>
-    </div>
+        <div class="grid grid-cols-2 gap-2 mb-4">
+          <button
+            v-for="r in RESULTS"
+            :key="r"
+            @click="logForm.result = r"
+            class="rounded-xl border px-3 py-2.5 text-sm font-medium transition-colors"
+            :class="logForm.result === r ? 'border-brand bg-brand/10 text-brand' : 'border-border text-navy/70'"
+          >{{ r }}</button>
+        </div>
 
-    <input
-      v-model="logForm.note"
-      maxlength="200"
-      placeholder="ملاحظة (اختياري)"
-      class="w-full rounded-xl border border-border bg-page px-4 py-2.5 text-sm text-navy mb-4 focus:outline-none focus:ring-2 focus:ring-brand/40"
-    />
+        <input
+          v-model="logForm.note"
+          maxlength="200"
+          placeholder="ملاحظة (اختياري)"
+          class="w-full rounded-xl border border-border bg-page px-4 py-2.5 text-sm text-navy mb-3 focus:outline-none focus:ring-2 focus:ring-brand/40"
+        />
+        <p v-if="logError" class="text-sm text-danger mb-3">{{ logError }}</p>
 
-    <div class="flex gap-2">
-      <button
-        @click="saveLog"
-        :disabled="saving"
-        class="flex-1 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
-      >{{ saving ? 'بيحفظ…' : 'حفظ' }}</button>
-      <button
-        @click="logging = null"
-        class="rounded-xl border border-border px-4 py-2.5 text-sm text-navy/70"
-      >إلغاء</button>
-    </div>
-  </div>
-</div>
+        <div class="flex gap-2">
+          <button
+            @click="saveLog"
+            :disabled="saving"
+            class="flex-1 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+          >{{ saving ? 'بيحفظ…' : 'حفظ' }}</button>
+          <button
+            @click="logging = null"
+            class="rounded-xl border border-border px-4 py-2.5 text-sm text-navy/70"
+          >إلغاء</button>
+        </div>
+      </div>
     </div>
 
     <!-- شريط التنقل السفلي (موبايل) -->
@@ -469,7 +379,6 @@ import api from '../api/client'
 import ThemeToggle from '../composables/ThemeToggle.vue'
 import { useCalculations } from '../composables/useCalculations'
 import { MAX_DASHBOARD_ROWS, ROLE_LABELS } from '../constants/app'
-import Skeleton from '../components/Skeleton.vue'
 import BirthdayCard from '../components/BirthdayCard.vue'
 import { waLink, followupMessage } from '../utils/whatsapp'
 import {
@@ -502,19 +411,10 @@ const Icon = {
   props: { name: String },
   setup(props) {
     return () =>
-      h(
-        'svg',
-        {
-          viewBox: '0 0 24 24',
-          fill: 'none',
-          stroke: 'currentColor',
-          'stroke-width': 1.8,
-          'stroke-linecap': 'round',
-          'stroke-linejoin': 'round',
-          'aria-hidden': 'true',
-        },
-        [h('path', { d: ICONS[props.name] || '' })]
-      )
+      h('svg', {
+        viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8,
+        'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true',
+      }, [h('path', { d: ICONS[props.name] || '' })])
   },
 }
 
@@ -531,22 +431,15 @@ const Stat = {
     const soft = { default: 'bg-navy/5 text-navy/70', ok: 'bg-success/10 text-success', danger: 'bg-danger/10 text-danger', gold: 'bg-gold/10 text-gold', muted: 'bg-navy/5 text-navy/40' }
     const bar = { default: 'bg-navy', ok: 'bg-success', danger: 'bg-danger', gold: 'bg-gold', muted: 'bg-navy/30' }
     return () =>
-      h('div', { class: 'rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-sm' }, [
+      h('div', { class: 'rounded-2xl border border-border bg-card p-4 sm:p-5' }, [
         h('div', { class: 'flex items-center justify-between gap-2 mb-3' }, [
           h('p', { class: 'text-xs text-navy/55' }, props.label),
           props.icon
-            ? h(
-                'span',
-                { class: ['w-8 h-8 rounded-lg flex items-center justify-center', soft[props.tone] || soft.default] },
-                [h(Icon, { name: props.icon, class: 'w-4 h-4' })]
-              )
+            ? h('span', { class: ['w-8 h-8 rounded-lg flex items-center justify-center', soft[props.tone] || soft.default] },
+                [h(Icon, { name: props.icon, class: 'w-4 h-4' })])
             : null,
         ]),
-        h(
-          'p',
-          { class: ['text-3xl font-extrabold tabular-nums leading-none', text[props.tone] || text.default] },
-          String(props.value)
-        ),
+        h('p', { class: ['text-3xl font-extrabold tabular-nums leading-none', text[props.tone] || text.default] }, String(props.value)),
         props.progress !== null
           ? h('div', { class: 'mt-3 h-1.5 rounded-full bg-navy/5 overflow-hidden' }, [
               h('div', {
@@ -572,10 +465,7 @@ const error = ref(false)
 const failedRequests = ref([])
 const tab = ref(null)
 const query = ref('')
-
-// أعياد الميلاد
 const selectedMonth = ref(getCurrentMonth())
-const birthdaysLoading = ref(false)
 
 const RING_C = 2 * Math.PI * 42
 
@@ -587,12 +477,8 @@ const greeting = (() => {
   return 'مساء الخير'
 })()
 
-const roleLabel = computed(() => {
-  if (!user?.role) return 'مستخدم'
-  return ROLE_LABELS[user.role] || 'خادم'
-})
+const roleLabel = computed(() => (user?.role ? ROLE_LABELS[user.role] || 'خادم' : 'مستخدم'))
 
-// الحسابات كلها محسوبة من members / attendance / followups
 const {
   attendanceRate,
   healthScore,
@@ -604,13 +490,11 @@ const {
   consecutiveAbsentCount,
 } = useCalculations(members, attendanceData, followupsMap)
 
-// دايرة الصحة
 const ringOffset = computed(() => {
   const score = Math.max(0, Math.min(100, Number(healthScore?.value ?? healthScore) || 0))
   return RING_C * (1 - score / 100)
 })
 
-// جملة الهيرو
 const heroSentence = computed(() => {
   if (!members.value.length) return 'ابدأ بتسجيل أول مخدوم في الخدمة.'
   if (consecutiveAbsentCount.value > 0) return `فيه ${consecutiveAbsentCount.value} محتاجين اتصال عشان غابوا كتير.`
@@ -630,57 +514,57 @@ const fullList = computed(() => {
 })
 const visibleList = computed(() => fullList.value.slice(0, MAX_DASHBOARD_ROWS))
 const hiddenCount = computed(() => Math.max(0, fullList.value.length - MAX_DASHBOARD_ROWS))
-const waOf = (m) => waLink(phoneOf(m), followupMessage(nameOf(m)))
 
+const nameOf = (m) => m.name || m.full_name || 'بدون اسم'
+const phoneOf = (m) => m.parent_phone || m.member_phone || m.phone || m.mobile || ''
+const waOf = (m) => waLink(phoneOf(m), followupMessage(nameOf(m)))
+const metaOf = (m) => {
+  if (activeTab.value === 'absent') return `غاب ${m.consecutiveAbsent} مرات متتالية`
+  return m.followupDays === null ? 'لم يتم افتقاده من قبل' : `آخر افتقاد من ${m.followupDays} يوم`
+}
+
+/* تسجيل الافتقاد */
 const logging = ref(null)
 const logForm = ref({ result: 'تم الرد', note: '' })
+const logError = ref('')
 const saving = ref(false)
 const RESULTS = ['تم الرد', 'مردش', 'هيرجع يكلمنا', 'أخرى']
 
 const openLog = (member, method) => {
   logging.value = { member, method }
   logForm.value = { result: 'تم الرد', note: '' }
+  logError.value = ''
+}
+
+// تاريخ النهارده بتوقيت جهاز المستخدم (مش UTC)
+const localToday = () => {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
 async function saveLog() {
   saving.value = true
+  logError.value = ''
   try {
-    const today = new Date().toISOString().slice(0, 10)
     const result = logForm.value.note
       ? `${logForm.value.result} - ${logForm.value.note}`
       : logForm.value.result
     await api.post('/followups', {
       member_id: logging.value.member.id,
-      date: today,
+      date: localToday(),
       method: logging.value.method,
       result,
     })
     logging.value = null
     await loadData()
   } catch (e) {
-    alert('تعذّر الحفظ، جرّب تاني')
+    logError.value = 'تعذّر الحفظ، جرّب تاني.'
   } finally {
     saving.value = false
   }
 }
-const nameOf = (m) => m.name || m.full_name || 'بدون اسم'
-const phoneOf = (m) => m.parent_phone || m.member_phone || m.phone || m.mobile || ''
-const metaOf = (m) => {
-  if (activeTab.value === 'absent') return `غاب ${m.consecutiveAbsent} مرات متتالية`
-  return m.followupDays === null ? 'لم يتم افتقاده من قبل' : `آخر افتقاد من ${m.followupDays} يوم`
-}
 
 /* الأقسام */
-const shortcuts = computed(() => {
-  const list = [
-    { to: '/attendance-report', label: 'تقرير الحضور', desc: 'حضور حسب التاريخ', icon: 'chart', tint: 'bg-success/10 text-success' },
-    { to: '/readings', label: 'القراءات', desc: 'قراءات الإنجيل', icon: 'book', tint: 'bg-brand/10 text-brand' },
-    { to: '/challenges', label: 'التحديات', desc: 'التحديات المتاحة', icon: 'trophy', tint: 'bg-gold/10 text-gold' },
-  ]
-  if (isAdmin) list.push({ to: '/users', label: 'إدارة الحسابات', desc: 'المستخدمين والصلاحيات', icon: 'users', tint: 'bg-navy/5 text-navy/70' })
-  return list
-})
-
 const linkGroups = computed(() => {
   const groups = [
     {
@@ -688,6 +572,7 @@ const linkGroups = computed(() => {
       items: [
         { to: '/members', label: 'قائمة المخدومين', desc: 'عرض وبحث', icon: 'list' },
         { to: '/followups', label: 'الافتقاد', desc: 'متابعة المحتاجين', icon: 'phone', badge: needsFollowupCount.value || null },
+        { to: '/attendance-report', label: 'تقرير الحضور', desc: 'حضور حسب التاريخ', icon: 'chart' },
         { to: '/challenges', label: 'التحديات', desc: 'التحديات المتاحة', icon: 'trophy' },
         { to: '/groups', label: 'المجموعات', desc: 'مجموعاتي', icon: 'users' },
         { to: '/readings', label: 'القراءات', desc: 'قراءات الإنجيل', icon: 'book' },
@@ -720,7 +605,6 @@ const filteredGroups = computed(() => {
     .filter((g) => g.items.length)
 })
 
-/* التنقل السفلي */
 const bottomNav = computed(() => [
   { to: '/', label: 'الرئيسية', icon: 'home' },
   { to: '/attendance', label: 'الحضور', icon: 'check' },
@@ -729,7 +613,7 @@ const bottomNav = computed(() => [
 ])
 const isActive = (to) => (to === '/' ? route.path === '/' : route.path.startsWith(to))
 
-// === أعياد الميلاد ===
+/* أعياد الميلاد */
 const permittedMembers = computed(() => filterMembersByPermission(members.value, user))
 const birthdaysForMonth = computed(() => getBirthdaysForMonth(permittedMembers.value, selectedMonth.value))
 const currentMonthLabel = computed(() => MONTHS_AR[selectedMonth.value - 1])
@@ -740,7 +624,6 @@ function logout() {
   router.push({ name: 'login' })
 }
 
-// يحوّل أي شكل رد (مصفوفة مباشرة أو { data: [...] }) لمصفوفة
 const toArray = (d) => (Array.isArray(d) ? d : Array.isArray(d?.data) ? d.data : [])
 
 async function loadData() {
@@ -754,7 +637,6 @@ async function loadData() {
       return
     }
 
-    // فشل طلب واحد مايوقفش الباقي
     const names = ['المخدومين', 'الافتقاد', 'الحضور']
     const results = await Promise.allSettled([
       api.get('/members'),
@@ -769,9 +651,7 @@ async function loadData() {
       }
     })
 
-    if (results[0].status === 'fulfilled') {
-      members.value = toArray(results[0].value.data)
-    }
+    if (results[0].status === 'fulfilled') members.value = toArray(results[0].value.data)
 
     if (results[1].status === 'fulfilled') {
       const fmap = {}
@@ -792,10 +672,7 @@ async function loadData() {
       attendanceData.value = amap
     }
 
-    // لو الثلاثة فشلوا فعلاً، اعرض شاشة الخطأ
-    if (results.every((r) => r.status === 'rejected')) {
-      error.value = true
-    }
+    if (results.every((r) => r.status === 'rejected')) error.value = true
   } catch (e) {
     console.error(e)
     error.value = true
