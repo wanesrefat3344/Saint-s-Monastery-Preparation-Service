@@ -1,297 +1,239 @@
 <template>
-  <div class="min-h-screen bg-page py-8 px-4 pb-28" dir="rtl">
+  <div class="att min-h-screen px-4 sm:px-6 py-6 sm:py-8 pb-32" dir="rtl">
     <div class="max-w-5xl mx-auto">
 
-      <!-- Header -->
-      <div class="flex items-start gap-3 mb-6">
-        <button
-          type="button"
-          @click="goBack"
-          class="mt-1 shrink-0 w-10 h-10 rounded-full bg-card border border-border text-navy flex items-center justify-center hover:bg-navy hover:text-white transition-colors"
-          aria-label="رجوع"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-          </svg>
-        </button>
-        <div>
-          <h1 class="text-2xl font-bold text-navy">تسجيل الحضور والغياب</h1>
-          <p class="text-sm text-navy/60 mt-1">اختر التاريخ والاجتماع ثم حدّد حضور المخدومين</p>
+      <!-- الهيرو -->
+      <section class="att-hero mb-4">
+        <svg viewBox="0 0 200 200" class="absolute -start-16 -bottom-20 w-64 h-64 pointer-events-none" aria-hidden="true">
+          <circle cx="100" cy="100" r="96" fill="none" stroke="rgb(255 255 255 / .07)" stroke-width="1.5" />
+          <circle cx="100" cy="100" r="68" fill="none" stroke="rgb(255 255 255 / .07)" stroke-width="1.5" />
+          <path fill="rgb(255 255 255 / .06)" d="M92 52h16v40h40v16h-40v40H92v-40H52V92h40z" />
+        </svg>
+        <div class="relative p-5 sm:p-8 flex items-center justify-between gap-4 flex-wrap">
+          <div class="min-w-0">
+            <button type="button" @click="goBack" class="att-pill hover:bg-white/20 transition-colors" aria-label="رجوع">
+              <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+              رجوع
+            </button>
+            <h1 class="mt-3 text-2xl sm:text-4xl font-extrabold leading-tight">تسجيل الحضور والغياب</h1>
+            <p class="mt-1.5 text-sm" style="color: rgb(255 255 255 / .75)">اختر التاريخ والاجتماع ثم حدّد حضور المخدومين</p>
+          </div>
+          <div v-if="!loading && members.length" class="att-glass text-center shrink-0">
+            <p class="text-3xl font-extrabold tabular-nums leading-none">{{ attendanceRate === null ? '—' : attendanceRate + '%' }}</p>
+            <p class="text-xs mt-1.5" style="color: rgb(255 255 255 / .75)">نسبة الحضور</p>
+          </div>
         </div>
-      </div>
+      </section>
 
-      <!-- Toast -->
+      <!-- إشعار -->
       <transition name="fade">
         <div v-if="notice" class="fixed top-4 inset-x-0 z-[60] flex justify-center px-4 pointer-events-none">
-          <div
-            class="rounded-lg border px-4 py-3 text-sm shadow-lg bg-card"
-            :class="{
-              'border-success text-success': notice.type === 'success',
-              'border-danger text-danger': notice.type === 'error',
-              'border-brand text-brand': notice.type === 'info',
-            }"
-            role="status"
-          >
-            {{ notice.text }}
-          </div>
+          <div class="att-toast" :class="noticeTone" role="status">{{ notice.text }}</div>
         </div>
       </transition>
 
-      <!-- Session: date + meeting type + scan -->
-      <div class="card mb-4">
+      <!-- الجلسة: تاريخ + نوع الاجتماع + مسح -->
+      <div class="att-card p-4 sm:p-5 mb-4">
         <div class="grid grid-cols-1 md:grid-cols-[auto_1fr_auto] gap-4 items-end">
 
-          <!-- Date -->
+          <!-- التاريخ -->
           <div>
-            <label class="block text-sm font-medium mb-1 text-navy">التاريخ</label>
-            <div class="flex items-center gap-1">
-              <button type="button" @click="shiftDay(-7)" class="w-9 h-10 rounded-lg border border-border bg-card text-navy hover:bg-navy hover:text-white transition-colors" aria-label="الأسبوع السابق" title="الأسبوع السابق">››</button>
-              <input v-model="date" type="date" class="input !w-auto" />
-              <button type="button" @click="shiftDay(7)" class="w-9 h-10 rounded-lg border border-border bg-card text-navy hover:bg-navy hover:text-white transition-colors" aria-label="الأسبوع التالي" title="الأسبوع التالي">‹‹</button>
-              <button
-                v-if="!isToday"
-                type="button"
-                @click="date = todayStr()"
-                class="px-3 h-10 rounded-lg bg-page text-navy text-xs hover:bg-navy/10 transition-colors"
-              >
-                اليوم
-              </button>
+            <label class="att-label">التاريخ</label>
+            <div class="flex items-center gap-1.5">
+              <button type="button" @click="shiftDay(-7)" class="att-sq" aria-label="الأسبوع السابق" title="الأسبوع السابق">››</button>
+              <input v-model="date" type="date" class="att-input !w-auto" />
+              <button type="button" @click="shiftDay(7)" class="att-sq" aria-label="الأسبوع التالي" title="الأسبوع التالي">‹‹</button>
+              <button v-if="!isToday" type="button" @click="date = todayStr()" class="att-today">اليوم</button>
             </div>
-            <p class="text-xs text-navy/60 mt-1.5">
+            <p class="att-muted text-xs mt-2 flex items-center gap-1.5 flex-wrap">
               {{ dateLabel }}
-              <span v-if="isToday" class="inline-block mr-1 rounded-full bg-success/15 text-success px-2 py-0.5">النهارده</span>
-              <span v-else-if="isFuture" class="inline-block mr-1 rounded-full bg-danger/10 text-danger px-2 py-0.5">تاريخ في المستقبل</span>
+              <span v-if="isToday" class="att-pill-soft t-aqua">النهارده</span>
+              <span v-else-if="isFuture" class="att-pill-soft t-coral">تاريخ في المستقبل</span>
             </p>
           </div>
 
-          <!-- Meeting type -->
+          <!-- نوع الاجتماع -->
           <div>
-            <label class="block text-sm font-medium mb-1 text-navy">نوع الاجتماع</label>
-            <div class="flex flex-wrap gap-2">
+            <label class="att-label">نوع الاجتماع</label>
+            <div class="att-tabs" role="group" aria-label="نوع الاجتماع">
               <button
                 v-for="t in meetingTypes"
                 :key="t.value"
                 type="button"
                 @click="meetingType = t.value"
-                class="px-4 py-2 rounded-lg text-sm transition-colors"
-                :class="meetingType === t.value ? 'bg-navy text-white' : 'bg-page text-navy hover:bg-navy/10'"
+                class="att-tab"
+                :class="{ on: meetingType === t.value }"
                 :aria-pressed="meetingType === t.value"
-              >
-                {{ t.label }}
-              </button>
+              >{{ t.label }}</button>
             </div>
           </div>
 
-          <!-- Scan -->
-          <button
-            type="button"
-            @click="showScanner = true"
-            class="px-5 py-2.5 rounded-lg bg-navy text-white text-sm font-medium hover:bg-navy/90 transition-colors"
-          >
-            📱 مسح QR
+          <!-- مسح QR -->
+          <button type="button" @click="showScanner = true" class="att-btn-gold">
+            <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10" /></svg>
+            مسح QR
           </button>
         </div>
 
-        <p v-if="hasRecords" class="mt-3 rounded-lg bg-brand/10 text-brand text-xs px-3 py-2">
+        <p v-if="hasRecords" class="att-note mt-4">
           ✏️ الاجتماع ده اتسجّل قبل كده — أي تعديل هيحدّث التسجيل القديم.
         </p>
       </div>
 
-      <!-- Loading -->
+      <!-- التحميل -->
       <SkeletonTable v-if="loading" :rows="8" :columns="4" />
 
-      <!-- Error -->
-      <div v-else-if="loadError" class="card text-center py-12">
-        <p class="text-danger mb-4">{{ loadError }}</p>
-        <button @click="retry" class="btn-primary">إعادة المحاولة</button>
+      <!-- خطأ -->
+      <div v-else-if="loadError" class="att-card text-center py-12">
+        <p class="att-bad font-semibold mb-4">{{ loadError }}</p>
+        <button @click="retry" class="att-btn-solid">إعادة المحاولة</button>
       </div>
 
-      <!-- Empty -->
-      <div v-else-if="members.length === 0" class="card">
-        <EmptyState
-          icon="👥"
-          title="مفيش مخدومين مسجلين"
-          description="سجل أول مخدوم عشان تقدر تسجل حضوره"
-          tone="brand"
-        >
+      <!-- فاضي -->
+      <div v-else-if="members.length === 0" class="att-card">
+        <EmptyState icon="👥" title="مفيش مخدومين مسجلين" description="سجل أول مخدوم عشان تقدر تسجل حضوره" tone="brand">
           <template #actions>
-            <router-link to="/members/new" class="btn-primary">+ سجل مخدوم</router-link>
+            <router-link to="/members/new" class="att-btn-solid">سجل مخدوم</router-link>
           </template>
         </EmptyState>
       </div>
 
       <template v-else>
 
-        <!-- Summary tiles (clickable filters) -->
+        <!-- بطاقات الملخص (فلاتر) -->
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
           <button
             v-for="t in tiles"
             :key="t.key"
             type="button"
             @click="statusFilter = statusFilter === t.key ? 'all' : t.key"
-            class="card text-center py-3 transition-shadow"
-            :class="statusFilter === t.key ? 'ring-2 ring-navy' : 'hover:shadow-md'"
+            class="att-tile"
+            :class="['t-' + t.tone, { on: statusFilter === t.key }]"
             :aria-pressed="statusFilter === t.key"
           >
-            <p class="text-xs text-navy/50 mb-1">{{ t.label }}</p>
-            <p class="text-2xl font-bold" :class="t.text">{{ t.value }}</p>
+            <p class="att-muted text-xs font-semibold mb-2">{{ t.label }}</p>
+            <p class="att-num text-3xl font-extrabold tabular-nums leading-none">{{ t.value }}</p>
           </button>
         </div>
 
-        <!-- Progress -->
-        <div class="card mb-4 py-3">
-          <div class="flex items-center justify-between text-xs text-navy/60 mb-2">
+        <!-- التقدم -->
+        <div class="att-card px-4 py-3.5 mb-4">
+          <div class="flex items-center justify-between text-xs att-muted mb-2.5 gap-2">
             <span>
               نسبة الحضور:
-              <b :class="attendanceRate === null ? 'text-navy/40' : 'text-navy'">{{ attendanceRate === null ? '—' : attendanceRate + '%' }}</b>
-              <span class="text-navy/40"> (من {{ markedCount }} اتحدد)</span>
+              <b :class="attendanceRate === null ? 'att-muted' : ''">{{ attendanceRate === null ? '—' : attendanceRate + '%' }}</b>
+              <span class="opacity-70"> (من {{ markedCount }} اتحدد)</span>
             </span>
-            <span>اتحدد {{ markedCount }} من {{ counts.total }}</span>
+            <span class="font-semibold">اتحدد {{ markedCount }} من {{ counts.total }}</span>
           </div>
-          <div class="flex h-2.5 rounded-full overflow-hidden bg-navy/10">
-            <div class="bg-success transition-all" :style="{ width: pct(counts.present) + '%' }"></div>
-            <div class="bg-danger transition-all" :style="{ width: pct(counts.absent) + '%' }"></div>
+          <div class="att-bar">
+            <i class="t-aqua" :style="{ width: pct(counts.present) + '%' }"></i>
+            <i class="t-coral" :style="{ width: pct(counts.absent) + '%' }"></i>
           </div>
         </div>
 
-        <!-- Toolbar -->
-        <div class="card mb-3">
+        <!-- شريط الأدوات -->
+        <div class="att-card p-3.5 sm:p-4 mb-3">
           <div class="flex flex-col lg:flex-row gap-3 lg:items-center">
             <div class="relative flex-1">
-              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-navy/40 pointer-events-none">🔍</span>
-              <input v-model="search" type="search" placeholder="ابحث بالاسم..." class="input !pr-10 w-full" />
+              <svg viewBox="0 0 24 24" class="att-muted absolute start-3.5 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.35-4.35" /></svg>
+              <input v-model="search" type="search" placeholder="ابحث بالاسم..." class="att-input att-input-search" />
             </div>
 
-            <select v-if="grades.length > 1" v-model="gradeFilter" class="input lg:!w-auto">
+            <select v-if="grades.length > 1" v-model="gradeFilter" class="att-input lg:!w-auto">
               <option value="all">كل الصفوف</option>
               <option v-for="g in grades" :key="g" :value="g">{{ g }}</option>
             </select>
 
             <div class="flex gap-2 flex-wrap">
-              <button @click="markVisible(true)" class="px-3 py-2 rounded-lg border border-success/30 bg-success/10 text-success text-xs font-medium hover:bg-success/20 transition-colors">
-                ✓ {{ bulkLabel }} حاضر
-              </button>
-              <button @click="markVisible(false)" class="px-3 py-2 rounded-lg border border-danger/30 bg-danger/10 text-danger text-xs font-medium hover:bg-danger/20 transition-colors">
-                ✕ {{ bulkLabel }} غائب
-              </button>
-              <button
-                v-if="visibleUnmarked > 0"
-                @click="markRestAbsent"
-                class="px-3 py-2 rounded-lg border border-border bg-card text-navy text-xs font-medium hover:bg-navy/5 transition-colors"
-              >
-                الباقي غائب ({{ visibleUnmarked }})
-              </button>
+              <button @click="markVisible(true)" class="att-bulk t-aqua">✓ {{ bulkLabel }} حاضر</button>
+              <button @click="markVisible(false)" class="att-bulk t-coral">✕ {{ bulkLabel }} غائب</button>
+              <button v-if="visibleUnmarked > 0" @click="markRestAbsent" class="att-bulk att-bulk-line">الباقي غائب ({{ visibleUnmarked }})</button>
             </div>
           </div>
 
-          <p class="text-xs text-navy/50 mt-3">
+          <p class="att-muted text-xs mt-3">
             عرض {{ filteredMembers.length }} من {{ members.length }}
-            <button v-if="filtersActive" @click="clearFilters" class="text-brand hover:underline mr-2">مسح الفلاتر</button>
+            <button v-if="filtersActive" @click="clearFilters" class="att-link font-extrabold ms-2">مسح الفلاتر</button>
           </p>
         </div>
 
-        <!-- List -->
-        <div v-if="filteredMembers.length === 0" class="card text-center text-navy/50 py-10">
+        <!-- القائمة -->
+        <div v-if="filteredMembers.length === 0" class="att-card text-center att-muted py-10">
           مفيش نتايج مطابقة
-          <button @click="clearFilters" class="block mx-auto mt-3 text-sm text-brand hover:underline">مسح الفلاتر</button>
+          <button @click="clearFilters" class="att-link block mx-auto mt-3 text-sm font-extrabold">مسح الفلاتر</button>
         </div>
 
         <ul
           v-else
-          class="grid grid-cols-1 lg:grid-cols-2 gap-2 transition-opacity"
+          class="grid grid-cols-1 lg:grid-cols-2 gap-2.5 transition-opacity"
           :class="refreshing ? 'opacity-50 pointer-events-none' : ''"
         >
           <li
             v-for="m in filteredMembers"
             :key="m.id"
-            class="flex items-center gap-3 rounded-xl border border-border bg-card px-3 py-2.5 border-r-4 transition-colors"
-            :class="[rowAccent(m.id), highlightId === m.id ? 'ring-2 ring-success' : '']"
+            class="att-row"
+            :class="[rowTone(m.id), { flash: highlightId === m.id }]"
           >
-            <span
-              class="shrink-0 w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm"
-              :class="avatarClass(m.id)"
-              aria-hidden="true"
-            >
-              {{ initial(m.full_name) }}
-            </span>
+            <span class="att-avatar" aria-hidden="true">{{ initial(m.full_name) }}</span>
 
             <div class="min-w-0 flex-1">
-              <router-link :to="`/members/${m.id}`" class="block font-medium text-navy hover:text-brand truncate">
-                {{ m.full_name }}
-              </router-link>
-              <p class="text-xs text-navy/50 truncate">
+              <router-link :to="`/members/${m.id}`" class="block font-extrabold truncate hover:underline">{{ m.full_name }}</router-link>
+              <p class="att-muted text-xs truncate mt-0.5">
                 {{ m.grade || '—' }}<span v-if="m.group_name"> • {{ m.group_name }}</span>
               </p>
             </div>
 
-            <div class="flex shrink-0 rounded-lg overflow-hidden border border-border" role="group" :aria-label="`حالة ${m.full_name}`">
+            <div class="att-seg" role="group" :aria-label="`حالة ${m.full_name}`">
               <button
                 type="button"
                 @click="setStatus(m.id, true)"
-                class="px-3.5 py-2 text-xs font-medium transition-colors"
-                :class="status[m.id] === true ? 'bg-success text-white' : 'bg-card text-navy/60 hover:bg-success/10 hover:text-success'"
+                class="att-seg-btn is-present"
+                :class="{ on: status[m.id] === true }"
                 :aria-pressed="status[m.id] === true"
-              >
-                حاضر
-              </button>
+              >حاضر</button>
               <button
                 type="button"
                 @click="setStatus(m.id, false)"
-                class="px-3.5 py-2 text-xs font-medium border-r border-border transition-colors"
-                :class="status[m.id] === false ? 'bg-danger text-white' : 'bg-card text-navy/60 hover:bg-danger/10 hover:text-danger'"
+                class="att-seg-btn is-absent"
+                :class="{ on: status[m.id] === false }"
                 :aria-pressed="status[m.id] === false"
-              >
-                غائب
-              </button>
+              >غائب</button>
             </div>
           </li>
         </ul>
       </template>
     </div>
 
-    <!-- Sticky save bar -->
+    <!-- شريط الحفظ العائم -->
     <div class="fixed bottom-4 inset-x-0 z-10 px-4 pointer-events-none">
-      <div class="max-w-5xl mx-auto pointer-events-auto bg-card/95 backdrop-blur rounded-xl border border-border shadow-lg p-3 flex items-center justify-between gap-3">
+      <div class="att-savebar max-w-5xl mx-auto pointer-events-auto">
         <div class="text-sm min-w-0">
-          <p v-if="dirty" class="text-danger font-medium">● فيه {{ dirtyCount }} تعديل لسه ما اتحفظش</p>
-          <p v-else-if="lastSaved" class="text-success">✓ تم الحفظ {{ lastSaved }}</p>
-          <p v-else class="text-navy/50">مفيش تعديلات</p>
-          <p class="text-xs text-navy/50 hidden sm:block mt-0.5">
-            حاضر <b class="text-success">{{ counts.present }}</b> •
-            غائب <b class="text-danger">{{ counts.absent }}</b> •
-            لم يحدد <b class="text-navy">{{ counts.unmarked }}</b>
+          <p v-if="dirty" class="att-bad font-extrabold">● فيه {{ dirtyCount }} تعديل لسه ما اتحفظش</p>
+          <p v-else-if="lastSaved" class="att-ok font-extrabold">✓ تم الحفظ {{ lastSaved }}</p>
+          <p v-else class="att-muted font-semibold">مفيش تعديلات</p>
+          <p class="att-muted text-xs hidden sm:block mt-0.5">
+            حاضر <b class="att-ok">{{ counts.present }}</b> •
+            غائب <b class="att-bad">{{ counts.absent }}</b> •
+            لم يحدد <b>{{ counts.unmarked }}</b>
           </p>
         </div>
-        <button
-          @click="onSaveClick"
-          :disabled="saving || !dirty || members.length === 0"
-          class="px-6 py-2.5 rounded-lg bg-success text-white font-medium hover:bg-success/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shrink-0"
-        >
+        <button @click="onSaveClick" :disabled="saving || !dirty || members.length === 0" class="att-btn-save">
           {{ saving ? 'جارٍ الحفظ...' : 'حفظ الحضور' }}
         </button>
       </div>
     </div>
 
-    <!-- Unmarked prompt -->
+    <!-- سؤال عن اللي لم يحدد -->
     <transition name="fade">
-      <div
-        v-if="showUnmarkedPrompt"
-        class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 p-4"
-        @click.self="showUnmarkedPrompt = false"
-      >
-        <div class="card w-full max-w-md" role="dialog" aria-modal="true">
-          <h3 class="text-lg font-semibold text-navy mb-1">فيه {{ counts.unmarked }} لسه ما اتحددش</h3>
-          <p class="text-sm text-navy/60 mb-4">تحب نسجّلهم غايبين، ولا نحفظ اللي اتحدد بس ونسيبهم من غير تسجيل؟</p>
+      <div v-if="showUnmarkedPrompt" class="att-overlay" @click.self="showUnmarkedPrompt = false">
+        <div class="att-modal" role="dialog" aria-modal="true">
+          <h3 class="text-xl font-extrabold mb-1">فيه {{ counts.unmarked }} لسه ما اتحددش</h3>
+          <p class="att-muted text-sm mb-5">تحب نسجّلهم غايبين، ولا نحفظ اللي اتحدد بس ونسيبهم من غير تسجيل؟</p>
           <div class="flex flex-col gap-2">
-            <button class="px-4 py-2.5 rounded-lg bg-success text-white font-medium hover:bg-success/90" @click="doSave(true)">
-              سجّلهم غياب واحفظ
-            </button>
-            <button class="px-4 py-2.5 rounded-lg border border-border bg-card text-navy hover:bg-navy/5" @click="doSave(false)">
-              احفظ اللي اتحدد بس
-            </button>
-            <button class="px-4 py-2 text-sm text-navy/60 hover:text-navy" @click="showUnmarkedPrompt = false">
-              رجوع للتعديل
-            </button>
+            <button class="att-btn-save !w-full" @click="doSave(true)">سجّلهم غياب واحفظ</button>
+            <button class="att-btn-line !w-full" @click="doSave(false)">احفظ اللي اتحدد بس</button>
+            <button class="att-muted text-sm font-semibold py-2 hover:underline" @click="showUnmarkedPrompt = false">رجوع للتعديل</button>
           </div>
         </div>
       </div>
@@ -356,6 +298,11 @@ const statusFilter = ref('all')
 const notice = ref(null)
 const highlightId = ref(null)
 
+const noticeTone = computed(() => {
+  const t = notice.value?.type
+  return t === 'success' ? 't-aqua' : t === 'error' ? 't-coral' : 't-lapis'
+})
+
 /* ---------- Derived ---------- */
 const isToday = computed(() => date.value === todayStr())
 const isFuture = computed(() => date.value > todayStr())
@@ -388,10 +335,10 @@ const attendanceRate = computed(() =>
 )
 
 const tiles = computed(() => [
-  { key: 'all', label: 'الإجمالي', value: counts.value.total, text: 'text-navy' },
-  { key: 'present', label: 'حاضر', value: counts.value.present, text: 'text-success' },
-  { key: 'absent', label: 'غائب', value: counts.value.absent, text: 'text-danger' },
-  { key: 'unmarked', label: 'لم يحدد', value: counts.value.unmarked, text: 'text-navy/60' },
+  { key: 'all', label: 'الإجمالي', value: counts.value.total, tone: 'lapis' },
+  { key: 'present', label: 'حاضر', value: counts.value.present, tone: 'aqua' },
+  { key: 'absent', label: 'غائب', value: counts.value.absent, tone: 'coral' },
+  { key: 'unmarked', label: 'لم يحدد', value: counts.value.unmarked, tone: 'muted' },
 ])
 
 function pct(n) {
@@ -446,15 +393,10 @@ function clearFilters() {
 }
 
 /* ---------- Row styling ---------- */
-function rowAccent(id) {
-  if (status[id] === true) return 'border-r-success'
-  if (status[id] === false) return 'border-r-danger'
-  return 'border-r-navy/15'
-}
-function avatarClass(id) {
-  if (status[id] === true) return 'bg-success/15 text-success'
-  if (status[id] === false) return 'bg-danger/10 text-danger'
-  return 'bg-navy/10 text-navy/60'
+function rowTone(id) {
+  if (status[id] === true) return 't-aqua'
+  if (status[id] === false) return 't-coral'
+  return 't-muted'
 }
 function initial(name) {
   return (name || '?').trim().charAt(0)
@@ -667,13 +609,114 @@ onBeforeUnmount(() => {
 })
 </script>
 
-<style scoped>
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.25s ease;
+<style>
+/* نفس هوية الداشبورد: حبر + لازورد + زعفران + أكوا + مرجاني */
+.att {
+  --hero: 11 27 58; --lapis: 47 91 255; --aqua: 14 165 146; --saffron: 232 163 23; --coral: 226 85 88;
+  --page: 243 246 252; --card: 255 255 255; --line: 228 233 243; --text: 14 27 51; --muted: 99 112 140;
+  background: rgb(var(--page)); color: rgb(var(--text));
 }
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
+:is(.dark, [data-theme='dark']) .att {
+  --hero: 20 36 84; --lapis: 125 154 255; --aqua: 45 212 191; --saffron: 251 191 36; --coral: 255 120 120;
+  --page: 8 14 30; --card: 15 25 50; --line: 33 47 84; --text: 232 238 251; --muted: 142 158 192;
 }
+.att .t-lapis { --tone: var(--lapis); }
+.att .t-aqua { --tone: var(--aqua); }
+.att .t-saffron { --tone: var(--saffron); }
+.att .t-coral { --tone: var(--coral); }
+.att .t-muted { --tone: var(--muted); }
+.att .att-muted { color: rgb(var(--muted)); }
+.att .att-ok { color: rgb(var(--aqua)); }
+.att .att-bad { color: rgb(var(--coral)); }
+.att .att-link { color: rgb(var(--lapis)); }
+.att .att-link:hover { text-decoration: underline; }
+.att .att-num { color: rgb(var(--tone)); }
+.att .att-card { background: rgb(var(--card)); border: 1px solid rgb(var(--line)); border-radius: 1.5rem; }
+
+/* الهيرو */
+.att .att-hero {
+  position: relative; overflow: hidden; border-radius: 2rem; color: #fff;
+  background:
+    radial-gradient(55% 90% at 100% 0%, rgb(47 91 255 / 0.5), transparent 62%),
+    radial-gradient(50% 80% at 0% 100%, rgb(20 184 166 / 0.32), transparent 62%),
+    rgb(var(--hero));
+}
+.att .att-pill { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.35rem 0.9rem; border-radius: 99px; font-size: 0.75rem; font-weight: 700; background: rgb(255 255 255 / 0.12); border: 1px solid rgb(255 255 255 / 0.18); color: #fff; }
+.att .att-glass { border-radius: 1.5rem; padding: 0.9rem 1.3rem; background: rgb(255 255 255 / 0.1); border: 1px solid rgb(255 255 255 / 0.2); backdrop-filter: blur(8px); }
+
+/* الأزرار */
+.att .att-btn-gold, .att .att-btn-solid, .att .att-btn-line, .att .att-btn-save { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 1rem; font-size: 0.875rem; font-weight: 800; padding: 0.8rem 1.4rem; transition: all 0.15s; }
+.att .att-btn-gold { background: rgb(var(--saffron)); color: #231703; box-shadow: 0 10px 24px -12px rgb(245 176 36 / 0.8); }
+.att .att-btn-gold:hover { transform: translateY(-2px); }
+.att .att-btn-solid { background: rgb(var(--hero)); color: #fff; }
+.att .att-btn-line { border: 1px solid rgb(var(--line)); color: rgb(var(--text)); background: rgb(var(--card)); }
+.att .att-btn-line:hover { border-color: rgb(var(--lapis) / 0.6); }
+.att .att-btn-save { background: rgb(var(--aqua)); color: #fff; box-shadow: 0 10px 24px -12px rgb(var(--aqua) / 0.8); }
+.att .att-btn-save:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.05); }
+.att .att-btn-save:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+:is(.dark, [data-theme='dark']) .att .att-btn-save { color: #04201c; }
+
+/* التاريخ والاجتماع */
+.att .att-label { display: block; font-size: 0.8rem; font-weight: 800; margin-bottom: 0.4rem; }
+.att .att-sq { width: 2.4rem; height: 2.6rem; border-radius: 0.8rem; border: 1px solid rgb(var(--line)); background: rgb(var(--card)); color: rgb(var(--text)); font-weight: 800; transition: all 0.15s; }
+.att .att-sq:hover { background: rgb(var(--hero)); border-color: rgb(var(--hero)); color: #fff; }
+.att .att-today { padding: 0 0.85rem; height: 2.6rem; border-radius: 0.8rem; font-size: 0.75rem; font-weight: 800; background: rgb(var(--lapis) / 0.12); color: rgb(var(--lapis)); }
+.att .att-pill-soft { display: inline-flex; align-items: center; padding: 0.12rem 0.6rem; border-radius: 99px; font-size: 0.7rem; font-weight: 800; background: rgb(var(--tone) / 0.13); color: rgb(var(--tone)); }
+.att .att-tabs { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 1.1rem; background: rgb(var(--page)); border: 1px solid rgb(var(--line)); }
+.att .att-tab { padding: 0.5rem 1rem; border-radius: 0.8rem; font-size: 0.85rem; font-weight: 800; color: rgb(var(--muted)); transition: all 0.15s; }
+.att .att-tab.on { background: rgb(var(--hero)); color: #fff; }
+.att .att-note { border-radius: 1rem; padding: 0.65rem 0.9rem; font-size: 0.78rem; font-weight: 700; background: rgb(var(--lapis) / 0.1); border: 1px solid rgb(var(--lapis) / 0.25); color: rgb(var(--lapis)); }
+
+/* الحقول */
+.att .att-input { width: 100%; border-radius: 1rem; border: 1px solid rgb(var(--line)); background: rgb(var(--card)); color: rgb(var(--text)); padding: 0.7rem 0.95rem; font-size: 0.875rem; transition: border-color 0.15s, box-shadow 0.15s; }
+.att .att-input-search { padding-inline-start: 2.6rem; }
+.att .att-input::placeholder { color: rgb(var(--muted)); }
+.att .att-input:focus { outline: none; border-color: rgb(var(--lapis)); box-shadow: 0 0 0 3px rgb(var(--lapis) / 0.18); }
+
+/* بطاقات الملخص */
+.att .att-tile { text-align: center; padding: 0.9rem 0.5rem; border-radius: 1.4rem; background: rgb(var(--card)); border: 1px solid rgb(var(--line)); position: relative; overflow: hidden; transition: all 0.15s; }
+.att .att-tile::before { content: ''; position: absolute; inset-inline: 0; top: 0; height: 3px; background: rgb(var(--tone)); }
+.att .att-tile:hover { border-color: rgb(var(--tone) / 0.6); }
+.att .att-tile.on { border-color: rgb(var(--tone)); box-shadow: 0 0 0 3px rgb(var(--tone) / 0.2); }
+
+/* شريط التقدم */
+.att .att-bar { display: flex; height: 10px; border-radius: 99px; overflow: hidden; background: rgb(var(--line)); }
+.att .att-bar > i { display: block; height: 100%; background: rgb(var(--tone)); transition: width 0.4s ease; }
+
+/* أزرار جماعية */
+.att .att-bulk { padding: 0.55rem 0.9rem; border-radius: 0.85rem; font-size: 0.75rem; font-weight: 800; background: rgb(var(--tone) / 0.12); border: 1px solid rgb(var(--tone) / 0.3); color: rgb(var(--tone)); transition: all 0.15s; }
+.att .att-bulk:hover { background: rgb(var(--tone) / 0.22); }
+.att .att-bulk-line { background: rgb(var(--card)); border-color: rgb(var(--line)); color: rgb(var(--text)); }
+.att .att-bulk-line:hover { background: rgb(var(--page)); }
+
+/* صفوف المخدومين */
+.att .att-row { position: relative; overflow: hidden; display: flex; align-items: center; gap: 0.8rem; padding: 0.7rem 0.85rem; border-radius: 1.2rem; background: rgb(var(--card)); border: 1px solid rgb(var(--line)); transition: border-color 0.15s, box-shadow 0.2s, background-color 0.2s; }
+.att .att-row::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: 0; width: 4px; background: rgb(var(--tone)); opacity: 0.85; }
+.att .att-row.t-muted::before { opacity: 0.35; }
+.att .att-row.flash { box-shadow: 0 0 0 3px rgb(var(--aqua) / 0.45); }
+.att .att-avatar { width: 2.6rem; height: 2.6rem; border-radius: 0.95rem; display: grid; place-items: center; flex-shrink: 0; font-size: 0.9rem; font-weight: 800; background: rgb(var(--tone) / 0.14); color: rgb(var(--tone)); }
+
+/* حاضر / غائب */
+.att .att-seg { display: inline-flex; flex-shrink: 0; padding: 3px; gap: 3px; border-radius: 1rem; background: rgb(var(--page)); border: 1px solid rgb(var(--line)); }
+.att .att-seg-btn { min-width: 3.4rem; padding: 0.55rem 0.85rem; border-radius: 0.75rem; font-size: 0.8rem; font-weight: 800; color: rgb(var(--muted)); transition: all 0.15s; }
+.att .att-seg-btn.is-present:hover { background: rgb(var(--aqua) / 0.14); color: rgb(var(--aqua)); }
+.att .att-seg-btn.is-absent:hover { background: rgb(var(--coral) / 0.14); color: rgb(var(--coral)); }
+.att .att-seg-btn.is-present.on { background: rgb(var(--aqua)); color: #fff; }
+.att .att-seg-btn.is-absent.on { background: rgb(var(--coral)); color: #fff; }
+:is(.dark, [data-theme='dark']) .att .att-seg-btn.is-present.on { color: #04201c; }
+:is(.dark, [data-theme='dark']) .att .att-seg-btn.is-absent.on { color: #2b0707; }
+
+/* شريط الحفظ */
+.att .att-savebar { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.7rem 0.8rem 0.7rem 0.9rem; border-radius: 1.5rem; background: rgb(var(--card) / 0.92); border: 1px solid rgb(var(--line)); backdrop-filter: blur(14px); box-shadow: 0 20px 40px -18px rgb(11 27 58 / 0.55); }
+
+/* إشعار + نافذة */
+.att .att-toast { padding: 0.75rem 1.1rem; border-radius: 1rem; font-size: 0.875rem; font-weight: 800; background: rgb(var(--card)); border: 1px solid rgb(var(--tone)); color: rgb(var(--tone)); box-shadow: 0 16px 32px -14px rgb(0 0 0 / 0.4); }
+.att .att-overlay { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-end; justify-content: center; padding: 1rem; background: rgb(6 12 28 / 0.6); backdrop-filter: blur(6px); }
+@media (min-width: 640px) { .att .att-overlay { align-items: center; } }
+.att .att-modal { width: 100%; max-width: 28rem; border-radius: 1.75rem; padding: 1.5rem; background: rgb(var(--card)); border: 1px solid rgb(var(--line)); box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.5); }
+
+.att .fade-enter-active, .att .fade-leave-active { transition: opacity 0.25s ease; }
+.att .fade-enter-from, .att .fade-leave-to { opacity: 0; }
+.att a:focus-visible, .att button:focus-visible, .att input:focus-visible, .att select:focus-visible { outline: 2px solid rgb(var(--lapis)); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .att * { transition: none !important; } }
 </style>
