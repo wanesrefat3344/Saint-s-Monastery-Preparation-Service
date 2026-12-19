@@ -380,7 +380,7 @@ import ThemeToggle from '../composables/ThemeToggle.vue'
 import { useCalculations } from '../composables/useCalculations'
 import { MAX_DASHBOARD_ROWS, ROLE_LABELS } from '../constants/app'
 import BirthdayCard from '../components/BirthdayCard.vue'
-//import { waLink, followupMessage } from '../utils/whatsapp'
+import { waLink, followupMessage } from '../utils/whatsapp'
 import {
   getBirthdaysForMonth,
   MONTHS_AR,
