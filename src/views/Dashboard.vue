@@ -1,29 +1,27 @@
 <template>
   <div class="min-h-screen bg-page" dir="rtl">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-5 sm:pt-8 pb-28 lg:pb-12">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-5 sm:pt-8 pb-28 lg:pb-12">
 
       <!-- الشريط العلوي -->
-      <div class="flex items-center justify-between gap-3 mb-8 pe-14 sm:pe-16">
-        <p class="text-sm text-navy/50 truncate">{{ todayLabel }}</p>
+      <header class="flex items-center justify-between gap-3 mb-6 pe-14 sm:pe-16">
+        <p class="text-sm text-navy/55 truncate">{{ todayLabel }}</p>
         <div class="flex items-center gap-2 shrink-0">
           <ThemeToggle />
           <button
             @click="logout"
-            class="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-navy/60 hover:text-danger hover:bg-danger/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+            class="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-navy/60 hover:text-danger hover:bg-danger/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
             aria-label="تسجيل الخروج"
           >
             <Icon name="logout" class="w-4 h-4" />
             <span class="hidden sm:inline">خروج</span>
           </button>
         </div>
-      </div>
+      </header>
 
       <!-- التحميل -->
       <div v-if="loading" class="space-y-4 animate-pulse motion-reduce:animate-none">
-        <div class="h-40 rounded-3xl bg-navy/5"></div>
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <div v-for="n in 4" :key="n" class="h-24 rounded-2xl bg-navy/5"></div>
-        </div>
+        <div class="h-56 rounded-[2rem] bg-navy/5"></div>
+        <div class="h-28 rounded-3xl bg-navy/5"></div>
         <div class="h-64 rounded-3xl bg-navy/5"></div>
       </div>
 
@@ -44,65 +42,74 @@
         <!-- تنبيه فشل جزئي -->
         <div
           v-if="failedRequests.length"
-          class="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-danger/5 px-4 py-3 text-sm"
+          class="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-danger/10 px-4 py-3 text-sm"
           role="alert"
         >
           <span class="text-navy">تعذّر تحميل: {{ failedRequests.join('، ') }}. بعض الأرقام ممكن تكون ناقصة.</span>
           <button @click="loadData" class="font-semibold text-brand hover:underline">إعادة المحاولة</button>
         </div>
 
-        <!-- الترحيب -->
-        <section class="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-6 mb-8">
-          <div class="min-w-0">
-            <p class="text-sm text-navy/50 mb-1">{{ greeting }} · {{ roleLabel }}</p>
-            <h1 class="text-3xl sm:text-4xl font-extrabold text-navy truncate">أهلاً {{ user?.name || 'بك' }}</h1>
-            <p class="text-navy/60 mt-2 text-[15px] leading-relaxed max-w-md">{{ heroSentence }}</p>
+        <!-- الهيرو -->
+        <section class="relative overflow-hidden rounded-[2rem] bg-brand text-white mb-5">
+          <div class="absolute inset-0 bg-gradient-to-tr from-black/30 via-transparent to-white/20 pointer-events-none"></div>
+          <!-- صليب باهت -->
+          <svg viewBox="0 0 100 100" class="absolute -start-10 -bottom-16 w-72 h-72 text-white/10 pointer-events-none" aria-hidden="true">
+            <path fill="currentColor" d="M42 4h16v34h34v16H58v42H42V54H8V38h34z" />
+          </svg>
+          <div class="absolute -top-24 -end-16 w-72 h-72 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
 
-            <div class="flex flex-wrap items-center gap-2.5 mt-5">
-              <router-link
-                to="/attendance"
-                class="inline-flex items-center gap-2 rounded-xl bg-brand text-white px-5 py-2.5 text-sm font-bold hover:opacity-90 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:ring-offset-2"
-              >
-                <Icon name="check" class="w-4 h-4" />
-                تسجيل الحضور
-              </router-link>
-              <router-link
-                to="/members/new"
-                class="inline-flex items-center gap-2 rounded-xl bg-card border border-border text-navy px-5 py-2.5 text-sm font-semibold hover:border-brand/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
-              >
-                <Icon name="plus" class="w-4 h-4" />
-                تسجيل مخدوم
-              </router-link>
-            </div>
-          </div>
+          <div class="relative flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-8 p-6 sm:p-10">
+            <div class="min-w-0">
+              <span class="inline-flex items-center rounded-full bg-white/15 px-3 py-1 text-xs font-semibold backdrop-blur">{{ greeting }} · {{ roleLabel }}</span>
+              <h1 class="mt-4 text-3xl sm:text-5xl font-extrabold leading-tight truncate">أهلاً {{ user?.name || 'بك' }}</h1>
+              <p class="mt-3 text-white/80 text-[15px] sm:text-base leading-relaxed max-w-md">{{ heroSentence }}</p>
 
-          <!-- صحة الخدمة -->
-          <div class="flex items-center gap-4 self-start sm:self-center rounded-3xl bg-card border border-border px-5 py-4">
-            <div class="relative w-20 h-20 shrink-0">
-              <svg viewBox="0 0 100 100" class="w-full h-full -rotate-90" aria-hidden="true">
-                <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="9" class="text-navy/10" />
-                <circle
-                  cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"
-                  class="text-brand motion-reduce:!transition-none"
-                  :stroke-dasharray="RING_C"
-                  :stroke-dashoffset="ringOffset"
-                  style="transition: stroke-dashoffset 0.9s ease"
-                />
-              </svg>
-              <span class="absolute inset-0 flex items-center justify-center text-2xl font-extrabold text-navy tabular-nums">{{ healthScore }}</span>
+              <div class="flex flex-wrap items-center gap-2.5 mt-6">
+                <router-link
+                  to="/attendance"
+                  class="inline-flex items-center gap-2 rounded-2xl bg-white text-brand px-6 py-3 text-sm font-extrabold shadow-lg shadow-black/10 hover:scale-[1.02] transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+                >
+                  <Icon name="check" class="w-4 h-4" />
+                  تسجيل الحضور
+                </router-link>
+                <router-link
+                  to="/members/new"
+                  class="inline-flex items-center gap-2 rounded-2xl bg-white/15 border border-white/25 text-white px-6 py-3 text-sm font-bold backdrop-blur hover:bg-white/25 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+                >
+                  <Icon name="plus" class="w-4 h-4" />
+                  تسجيل مخدوم
+                </router-link>
+              </div>
             </div>
-            <div>
-              <p class="text-sm font-bold text-navy">صحة الخدمة</p>
-              <p class="text-xs text-navy/55 mt-1 flex items-center gap-1.5">
-                <span class="w-1.5 h-1.5 rounded-full" :class="healthColor?.dot"></span>
-                {{ healthLabel }}
-              </p>
+
+            <!-- صحة الخدمة -->
+            <div class="flex items-center gap-4 self-start sm:self-center rounded-3xl bg-white/12 border border-white/20 backdrop-blur px-5 py-4">
+              <div class="relative w-24 h-24 shrink-0">
+                <svg viewBox="0 0 100 100" class="w-full h-full -rotate-90" aria-hidden="true">
+                  <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="9" class="text-white/20" />
+                  <circle
+                    cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"
+                    class="text-white motion-reduce:!transition-none"
+                    :stroke-dasharray="RING_C"
+                    :stroke-dashoffset="ringOffset"
+                    style="transition: stroke-dashoffset 0.9s ease"
+                  />
+                </svg>
+                <span class="absolute inset-0 flex items-center justify-center text-3xl font-extrabold tabular-nums">{{ healthScore }}</span>
+              </div>
+              <div>
+                <p class="text-sm font-bold">صحة الخدمة</p>
+                <p class="text-xs text-white/75 mt-1.5 flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-white" :class="healthColor?.dot"></span>
+                  {{ healthLabel }}
+                </p>
+              </div>
             </div>
           </div>
         </section>
 
-        <!-- الإحصائيات -->
-        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-8">
+        <!-- الإحصائيات (شريط واحد) -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-px rounded-3xl overflow-hidden border border-border bg-border mb-5">
           <Stat label="إجمالي المخدومين" :value="members.length" icon="users" />
           <Stat label="حضور الأسبوع" :value="`${attendanceRate}%`" icon="chart" :tone="attendanceRate >= 70 ? 'ok' : 'danger'" :progress="Number(attendanceRate) || 0" />
           <Stat label="غايبين 3 مرات" :value="consecutiveAbsentCount" icon="alert" :tone="consecutiveAbsentCount ? 'danger' : 'muted'" />
@@ -110,16 +117,16 @@
         </section>
 
         <!-- الانتباه + أعياد الميلاد -->
-        <section class="grid grid-cols-1 lg:grid-cols-5 gap-4 mb-10">
+        <section class="grid grid-cols-1 lg:grid-cols-5 gap-5 mb-10">
 
           <!-- محتاج انتباهك -->
-          <div class="lg:col-span-3 rounded-3xl border border-border bg-card">
+          <div class="lg:col-span-3 rounded-3xl border border-border bg-card overflow-hidden">
             <div class="flex items-center justify-between gap-3 px-5 sm:px-6 pt-5">
-              <h2 class="text-base font-bold text-navy">محتاج انتباهك</h2>
+              <h2 class="text-lg font-extrabold text-navy">محتاج انتباهك</h2>
               <router-link
                 v-if="needsFollowupCount > 0"
                 to="/followups"
-                class="inline-flex items-center gap-1 text-sm font-medium text-brand hover:underline rounded"
+                class="inline-flex items-center gap-1 text-sm font-semibold text-brand hover:underline rounded"
               >
                 فتح الافتقاد
                 <Icon name="chevron" class="w-4 h-4" />
@@ -127,35 +134,35 @@
             </div>
 
             <div v-if="alertCount" class="px-5 sm:px-6 mt-4">
-              <div class="inline-flex rounded-xl bg-page p-1 text-sm" role="tablist" aria-label="أقسام الانتباه">
+              <div class="inline-flex rounded-2xl bg-page p-1 text-sm" role="tablist" aria-label="أقسام الانتباه">
                 <button
                   role="tab"
                   :aria-selected="activeTab === 'absent'"
                   @click="tab = 'absent'"
-                  class="rounded-lg px-4 py-1.5 font-medium transition-colors"
-                  :class="activeTab === 'absent' ? 'bg-card text-navy shadow-sm' : 'text-navy/50 hover:text-navy'"
+                  class="rounded-xl px-4 py-2 font-semibold transition-colors"
+                  :class="activeTab === 'absent' ? 'bg-brand text-white shadow-sm' : 'text-navy/55 hover:text-navy'"
                 >
                   غياب متتالي
-                  <span class="ms-1 tabular-nums" :class="consecutiveAbsentCount ? 'text-danger' : ''">{{ consecutiveAbsentCount }}</span>
+                  <span class="ms-1 tabular-nums opacity-90">{{ consecutiveAbsentCount }}</span>
                 </button>
                 <button
                   role="tab"
                   :aria-selected="activeTab === 'followup'"
                   @click="tab = 'followup'"
-                  class="rounded-lg px-4 py-1.5 font-medium transition-colors"
-                  :class="activeTab === 'followup' ? 'bg-card text-navy shadow-sm' : 'text-navy/50 hover:text-navy'"
+                  class="rounded-xl px-4 py-2 font-semibold transition-colors"
+                  :class="activeTab === 'followup' ? 'bg-brand text-white shadow-sm' : 'text-navy/55 hover:text-navy'"
                 >
                   محتاجين افتقاد
-                  <span class="ms-1 tabular-nums" :class="needsFollowupCount ? 'text-gold' : ''">{{ needsFollowupCount }}</span>
+                  <span class="ms-1 tabular-nums opacity-90">{{ needsFollowupCount }}</span>
                 </button>
               </div>
             </div>
 
-            <div v-if="!alertCount" class="px-6 py-12 text-center">
-              <div class="mx-auto mb-3 w-12 h-12 rounded-2xl bg-success/10 text-success flex items-center justify-center">
-                <Icon name="check" class="w-6 h-6" />
+            <div v-if="!alertCount" class="px-6 py-14 text-center">
+              <div class="mx-auto mb-3 w-14 h-14 rounded-2xl bg-success/10 text-success flex items-center justify-center">
+                <Icon name="check" class="w-7 h-7" />
               </div>
-              <p class="font-semibold text-navy">كله تمام</p>
+              <p class="font-bold text-navy">كله تمام</p>
               <p class="text-sm text-navy/60 mt-1">مفيش حد محتاج متابعة دلوقتي.</p>
             </div>
 
@@ -165,20 +172,20 @@
 
             <ul v-else class="px-3 sm:px-4 pt-3 pb-4">
               <li v-for="m in visibleList" :key="m.id">
-                <div class="flex items-center gap-3 rounded-2xl px-2 sm:px-3 py-2.5 hover:bg-page transition-colors">
+                <div class="flex items-center gap-3 rounded-2xl px-2 sm:px-3 py-3 hover:bg-page transition-colors">
                   <span
-                    class="w-10 h-10 shrink-0 rounded-full flex items-center justify-center text-sm font-bold"
-                    :class="activeTab === 'absent' ? 'bg-danger/10 text-danger' : 'bg-gold/10 text-gold'"
+                    class="w-11 h-11 shrink-0 rounded-2xl flex items-center justify-center text-base font-extrabold"
+                    :class="activeTab === 'absent' ? 'bg-danger/10 text-danger' : 'bg-gold/15 text-gold'"
                   >{{ nameOf(m).charAt(0) }}</span>
                   <div class="min-w-0 flex-1">
-                    <p class="text-sm font-semibold text-navy truncate">{{ nameOf(m) }}</p>
-                    <p class="text-xs text-navy/50 mt-0.5">{{ metaOf(m) }}</p>
+                    <p class="text-sm font-bold text-navy truncate">{{ nameOf(m) }}</p>
+                    <p class="text-xs text-navy/55 mt-0.5">{{ metaOf(m) }}</p>
                   </div>
                   <div class="flex items-center gap-1.5 shrink-0">
                     <a
                       v-if="phoneOf(m)"
                       :href="`tel:${phoneOf(m)}`"
-                      class="w-9 h-9 inline-flex items-center justify-center rounded-xl bg-brand/10 text-brand hover:bg-brand hover:text-white transition-colors"
+                      class="w-10 h-10 inline-flex items-center justify-center rounded-xl bg-brand/10 text-brand hover:bg-brand hover:text-white transition-colors"
                       :aria-label="`اتصال بـ ${nameOf(m)}`"
                       :title="'اتصال'"
                     >
@@ -190,11 +197,11 @@
                       target="_blank"
                       rel="noopener"
                       @click="openLog(m, 'whatsapp')"
-                      class="h-9 inline-flex items-center rounded-xl bg-success/10 text-success hover:bg-success hover:text-white px-3 text-xs font-semibold transition-colors"
+                      class="h-10 inline-flex items-center rounded-xl bg-success/10 text-success hover:bg-success hover:text-white px-3.5 text-xs font-bold transition-colors"
                     >واتساب</a>
                     <button
                       @click="openLog(m, 'call')"
-                      class="h-9 rounded-xl border border-border px-3 text-xs font-semibold text-navy/70 hover:border-brand hover:text-brand transition-colors"
+                      class="h-10 rounded-xl border border-border px-3.5 text-xs font-bold text-navy/70 hover:border-brand hover:text-brand transition-colors"
                     >سجّل</button>
                   </div>
                 </div>
@@ -204,7 +211,7 @@
             <div v-if="hiddenCount > 0" class="px-5 sm:px-6 pb-5 -mt-1">
               <router-link
                 :to="activeTab === 'followup' ? '/followups' : '/attendance-report'"
-                class="text-sm text-navy/60 hover:text-brand transition-colors"
+                class="text-sm font-medium text-navy/60 hover:text-brand transition-colors"
               >
                 و {{ hiddenCount }} كمان…
               </router-link>
@@ -214,18 +221,18 @@
           <!-- أعياد الميلاد -->
           <div class="lg:col-span-2 rounded-3xl border border-border bg-card p-5 sm:p-6">
             <div class="flex items-center justify-between gap-2 mb-4">
-              <h2 class="text-base font-bold text-navy">أعياد ميلاد {{ currentMonthLabel }}</h2>
+              <h2 class="text-lg font-extrabold text-navy">أعياد ميلاد {{ currentMonthLabel }}</h2>
               <div class="flex items-center gap-1">
                 <button
                   @click="selectedMonth = selectedMonth > 1 ? selectedMonth - 1 : 12"
-                  class="rounded-lg p-1.5 text-navy/50 hover:bg-gold/10 hover:text-gold transition-colors"
+                  class="rounded-xl p-2 text-navy/50 hover:bg-gold/15 hover:text-gold transition-colors"
                   aria-label="الشهر السابق"
                 >
                   <Icon name="chevron" class="w-4 h-4 rotate-180" />
                 </button>
                 <button
                   @click="selectedMonth = selectedMonth < 12 ? selectedMonth + 1 : 1"
-                  class="rounded-lg p-1.5 text-navy/50 hover:bg-gold/10 hover:text-gold transition-colors"
+                  class="rounded-xl p-2 text-navy/50 hover:bg-gold/15 hover:text-gold transition-colors"
                   aria-label="الشهر التالي"
                 >
                   <Icon name="chevron" class="w-4 h-4" />
@@ -233,9 +240,9 @@
               </div>
             </div>
 
-            <div v-if="!birthdaysForMonth.length" class="py-8 text-center">
-              <span class="text-3xl">🎂</span>
-              <p class="text-sm text-navy/60 mt-2">مفيش أعياد ميلاد في الشهر ده.</p>
+            <div v-if="!birthdaysForMonth.length" class="py-10 text-center">
+              <span class="text-4xl">🎂</span>
+              <p class="text-sm text-navy/60 mt-3">مفيش أعياد ميلاد في الشهر ده.</p>
               <button
                 v-if="selectedMonth !== getCurrentMonth()"
                 @click="selectedMonth = getCurrentMonth()"
@@ -246,7 +253,7 @@
               </button>
             </div>
 
-            <div v-else class="space-y-2.5 max-h-80 overflow-y-auto">
+            <div v-else class="space-y-2.5 max-h-96 overflow-y-auto">
               <BirthdayCard v-for="m in birthdaysForMonth" :key="m.id" :m="m" />
             </div>
           </div>
@@ -255,15 +262,15 @@
         <!-- كل الأقسام -->
         <section>
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
-            <h2 class="text-lg font-bold text-navy">كل الأقسام</h2>
-            <label class="relative block sm:w-72">
+            <h2 class="text-xl font-extrabold text-navy">كل الأقسام</h2>
+            <label class="relative block sm:w-80">
               <span class="sr-only">ابحث في الأقسام</span>
-              <Icon name="search" class="absolute top-1/2 -translate-y-1/2 start-3.5 w-4 h-4 text-navy/40 pointer-events-none" />
+              <Icon name="search" class="absolute top-1/2 -translate-y-1/2 start-4 w-4 h-4 text-navy/40 pointer-events-none" />
               <input
                 v-model="query"
                 type="search"
                 placeholder="ابحث في الأقسام…"
-                class="w-full rounded-xl border border-border bg-card ps-10 pe-4 py-2.5 text-sm text-navy placeholder:text-navy/40 focus:outline-none focus:ring-2 focus:ring-brand/40 focus:border-brand/50 transition"
+                class="w-full rounded-2xl border border-border bg-card ps-11 pe-4 py-3 text-sm text-navy placeholder:text-navy/40 focus:outline-none focus:ring-2 focus:ring-brand/40 focus:border-brand/50 transition"
               />
             </label>
           </div>
@@ -272,21 +279,21 @@
             <p class="text-sm text-navy/60">مفيش قسم بالاسم ده. جرّب كلمة تانية.</p>
           </div>
 
-          <div v-for="group in filteredGroups" :key="group.title" class="mb-6 last:mb-0">
-            <h3 class="text-sm font-semibold text-navy/50 mb-3 px-1">{{ group.title }}</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <div v-for="group in filteredGroups" :key="group.title" class="mb-7 last:mb-0">
+            <h3 class="text-sm font-bold text-navy/55 mb-3 px-1">{{ group.title }}</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               <router-link
                 v-for="l in group.items"
                 :key="l.to"
                 :to="l.to"
-                class="group relative flex items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3 hover:border-brand/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+                class="group relative flex items-center gap-3.5 rounded-2xl border border-border bg-card px-4 py-3.5 hover:border-brand/60 hover:shadow-md hover:shadow-brand/5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
               >
-                <span class="w-10 h-10 shrink-0 rounded-xl bg-page text-navy/70 group-hover:bg-brand group-hover:text-white transition-colors flex items-center justify-center">
-                  <Icon :name="l.icon" class="w-[18px] h-[18px]" />
+                <span class="w-11 h-11 shrink-0 rounded-xl bg-brand/10 text-brand group-hover:bg-brand group-hover:text-white transition-colors flex items-center justify-center">
+                  <Icon :name="l.icon" class="w-5 h-5" />
                 </span>
                 <span class="min-w-0 flex-1">
                   <span class="block text-sm font-bold text-navy">{{ l.label }}</span>
-                  <span class="block text-xs text-navy/50 mt-0.5 truncate">{{ l.desc }}</span>
+                  <span class="block text-xs text-navy/55 mt-0.5 truncate">{{ l.desc }}</span>
                 </span>
                 <span
                   v-if="l.badge"
@@ -302,11 +309,11 @@
     <!-- نافذة تسجيل الافتقاد -->
     <div
       v-if="logging"
-      class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 p-4"
+      class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm p-4"
       @click.self="logging = null"
     >
-      <div class="w-full max-w-md rounded-3xl bg-card p-6 shadow-xl">
-        <h3 class="text-base font-bold text-navy mb-1">تسجيل افتقاد</h3>
+      <div class="w-full max-w-md rounded-3xl bg-card p-6 shadow-2xl">
+        <h3 class="text-lg font-extrabold text-navy mb-1">تسجيل افتقاد</h3>
         <p class="text-sm text-navy/60 mb-4">{{ nameOf(logging.member) }}</p>
 
         <div class="grid grid-cols-2 gap-2 mb-4">
@@ -314,8 +321,8 @@
             v-for="r in RESULTS"
             :key="r"
             @click="logForm.result = r"
-            class="rounded-xl border px-3 py-2.5 text-sm font-medium transition-colors"
-            :class="logForm.result === r ? 'border-brand bg-brand/10 text-brand' : 'border-border text-navy/70'"
+            class="rounded-xl border px-3 py-3 text-sm font-semibold transition-colors"
+            :class="logForm.result === r ? 'border-brand bg-brand text-white' : 'border-border text-navy/70 hover:border-brand/50'"
           >{{ r }}</button>
         </div>
 
@@ -323,7 +330,7 @@
           v-model="logForm.note"
           maxlength="200"
           placeholder="ملاحظة (اختياري)"
-          class="w-full rounded-xl border border-border bg-page px-4 py-2.5 text-sm text-navy mb-3 focus:outline-none focus:ring-2 focus:ring-brand/40"
+          class="w-full rounded-xl border border-border bg-page px-4 py-3 text-sm text-navy mb-3 focus:outline-none focus:ring-2 focus:ring-brand/40"
         />
         <p v-if="logError" class="text-sm text-danger mb-3">{{ logError }}</p>
 
@@ -331,11 +338,11 @@
           <button
             @click="saveLog"
             :disabled="saving"
-            class="flex-1 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+            class="flex-1 rounded-xl bg-brand px-4 py-3 text-sm font-bold text-white disabled:opacity-50"
           >{{ saving ? 'بيحفظ…' : 'حفظ' }}</button>
           <button
             @click="logging = null"
-            class="rounded-xl border border-border px-4 py-2.5 text-sm text-navy/70"
+            class="rounded-xl border border-border px-5 py-3 text-sm font-semibold text-navy/70"
           >إلغاء</button>
         </div>
       </div>
@@ -351,19 +358,19 @@
         <li v-for="n in bottomNav" :key="n.to">
           <router-link
             :to="n.to"
-            class="relative flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium transition-colors"
+            class="relative flex flex-col items-center gap-1 py-2.5 text-[11px] font-semibold transition-colors"
             :class="isActive(n.to) ? 'text-brand' : 'text-navy/50'"
           >
             <span
-              class="w-12 h-7 rounded-full flex items-center justify-center transition-colors"
-              :class="isActive(n.to) ? 'bg-brand/10' : ''"
+              class="w-14 h-8 rounded-full flex items-center justify-center transition-colors"
+              :class="isActive(n.to) ? 'bg-brand/15' : ''"
             >
-              <Icon :name="n.icon" class="w-[18px] h-[18px]" />
+              <Icon :name="n.icon" class="w-5 h-5" />
             </span>
             {{ n.label }}
             <span
               v-if="n.badge"
-              class="absolute top-1.5 end-1.5 min-w-[16px] text-center bg-danger text-white text-[9px] font-bold px-1 rounded-full"
+              class="absolute top-1.5 end-3 min-w-[16px] text-center bg-danger text-white text-[9px] font-bold px-1 rounded-full"
             >{{ n.badge }}</span>
           </router-link>
         </li>
@@ -418,6 +425,7 @@ const Icon = {
   },
 }
 
+// خلية إحصائية (جزء من شريط واحد)
 const Stat = {
   props: {
     label: String,
@@ -428,20 +436,20 @@ const Stat = {
   },
   setup(props) {
     const text = { default: 'text-navy', ok: 'text-success', danger: 'text-danger', gold: 'text-gold', muted: 'text-navy/40' }
-    const soft = { default: 'bg-navy/5 text-navy/70', ok: 'bg-success/10 text-success', danger: 'bg-danger/10 text-danger', gold: 'bg-gold/10 text-gold', muted: 'bg-navy/5 text-navy/40' }
-    const bar = { default: 'bg-navy', ok: 'bg-success', danger: 'bg-danger', gold: 'bg-gold', muted: 'bg-navy/30' }
+    const soft = { default: 'bg-brand/10 text-brand', ok: 'bg-success/10 text-success', danger: 'bg-danger/10 text-danger', gold: 'bg-gold/15 text-gold', muted: 'bg-navy/5 text-navy/40' }
+    const bar = { default: 'bg-brand', ok: 'bg-success', danger: 'bg-danger', gold: 'bg-gold', muted: 'bg-navy/30' }
     return () =>
-      h('div', { class: 'rounded-2xl border border-border bg-card p-4 sm:p-5' }, [
-        h('div', { class: 'flex items-center justify-between gap-2 mb-3' }, [
-          h('p', { class: 'text-xs text-navy/55' }, props.label),
+      h('div', { class: 'bg-card p-5 sm:p-6' }, [
+        h('div', { class: 'flex items-center justify-between gap-2 mb-4' }, [
+          h('p', { class: 'text-xs sm:text-sm font-medium text-navy/60' }, props.label),
           props.icon
-            ? h('span', { class: ['w-8 h-8 rounded-lg flex items-center justify-center', soft[props.tone] || soft.default] },
-                [h(Icon, { name: props.icon, class: 'w-4 h-4' })])
+            ? h('span', { class: ['w-9 h-9 rounded-xl flex items-center justify-center', soft[props.tone] || soft.default] },
+                [h(Icon, { name: props.icon, class: 'w-[18px] h-[18px]' })])
             : null,
         ]),
-        h('p', { class: ['text-3xl font-extrabold tabular-nums leading-none', text[props.tone] || text.default] }, String(props.value)),
+        h('p', { class: ['text-3xl sm:text-4xl font-extrabold tabular-nums leading-none', text[props.tone] || text.default] }, String(props.value)),
         props.progress !== null
-          ? h('div', { class: 'mt-3 h-1.5 rounded-full bg-navy/5 overflow-hidden' }, [
+          ? h('div', { class: 'mt-4 h-1.5 rounded-full bg-navy/5 overflow-hidden' }, [
               h('div', {
                 class: ['h-full rounded-full', bar[props.tone] || bar.default],
                 style: { width: `${Math.min(100, props.progress)}%` },
@@ -591,7 +599,7 @@ const linkGroups = computed(() => {
         { to: '/challenges-approval', label: 'موافقات التحديات', desc: 'طلبات الاشتراك', icon: 'trophy' },
         { to: '/audit-log', label: 'سجل النشاط', desc: 'كل العمليات', icon: 'list' },
         { to: '/settings', label: 'الإعدادات', desc: 'النسخ الاحتياطي والبيانات', icon: 'settings' },
-                { to: '/members/cards/all', label: 'تحميل كل البطاقات', desc: 'ZIP فيه بطاقات كل المخدومين', icon: 'list' },
+        { to: '/members/cards/all', label: 'تحميل كل البطاقات', desc: 'ZIP فيه بطاقات كل المخدومين', icon: 'list' },
       ],
     })
   }
@@ -681,6 +689,6 @@ async function loadData() {
     loading.value = false
   }
 }
-// test
+
 onMounted(loadData)
 </script>
