@@ -1,116 +1,126 @@
 <template>
-  <div class="min-h-screen bg-page" dir="rtl">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 pb-24">
+  <div class="grl min-h-screen px-4 sm:px-6 py-6 sm:py-9 pb-24" dir="rtl">
+    <div class="max-w-6xl mx-auto">
 
-      <header class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-8">
+      <!-- الهيدر -->
+      <header class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-6">
         <div class="min-w-0">
-          <p class="text-xs text-navy/50 mb-1">إدارة</p>
-          <h1 class="text-2xl font-bold text-navy truncate">المجموعات</h1>
-          <p class="text-sm text-navy/60 mt-1">إجمالي: {{ groups.length }} مجموعة</p>
+          <p class="grl-muted text-xs font-semibold mb-1">إدارة</p>
+          <h1 class="text-3xl font-extrabold leading-tight truncate">المجموعات</h1>
+          <p class="grl-muted text-sm mt-1">إجمالي {{ groups.length }} مجموعة</p>
         </div>
         <div class="flex gap-2 flex-wrap self-start sm:self-auto">
-          <button
-            v-if="isAdmin"
-            @click="exportExcel"
-            :disabled="groups.length === 0"
-            class="btn-cancel text-sm"
-          >تصدير Excel</button>
-          <button
-            v-if="isAdmin"
-            @click="openAdd"
-            class="btn-primary text-sm"
-          >+ مجموعة جديدة</button>
-          <button @click="goBack" class="btn-cancel text-sm">رجوع</button>
+          <button v-if="isAdmin" @click="exportExcel" :disabled="groups.length === 0" class="grl-btn-line disabled:opacity-50">تصدير Excel</button>
+          <button @click="goBack" class="grl-btn-line">رجوع</button>
+          <button v-if="isAdmin" @click="openAdd" class="grl-btn-solid">
+            <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+            مجموعة جديدة
+          </button>
         </div>
       </header>
 
       <transition name="fade">
-        <div v-if="successMessage" class="mb-5 rounded-xl border border-success/30 bg-success/5 px-4 py-3 text-sm text-success">
-          ✅ {{ successMessage }}
-        </div>
+        <div v-if="successMessage" class="grl-toast" role="status">{{ successMessage }}</div>
       </transition>
+
+      <!-- ملخص -->
+      <section v-if="!loading && groups.length" class="grid grid-cols-3 gap-3 mb-5">
+        <div class="grl-stat t-lapis">
+          <p class="grl-muted text-xs font-semibold mb-2">المجموعات</p>
+          <p class="grl-num text-3xl font-extrabold tabular-nums leading-none">{{ groups.length }}</p>
+        </div>
+        <div class="grl-stat t-saffron">
+          <p class="grl-muted text-xs font-semibold mb-2">إجمالي الأعضاء</p>
+          <p class="grl-num text-3xl font-extrabold tabular-nums leading-none">{{ totalMembers }}</p>
+        </div>
+        <div class="grl-stat" :class="avgRate >= 70 ? 't-aqua' : 't-coral'">
+          <p class="grl-muted text-xs font-semibold mb-2">متوسط الحضور</p>
+          <p class="grl-num text-3xl font-extrabold tabular-nums leading-none">{{ avgRate }}%</p>
+        </div>
+      </section>
 
       <SkeletonCard v-if="loading" :count="6" />
 
-      <div v-else-if="groups.length === 0" class="card">
-        <EmptyState
-          icon="📁"
-          title="مفيش مجموعات لسه"
-          description="ابدأ بإنشاء أول مجموعة"
-          tone="brand"
-        >
+      <div v-else-if="groups.length === 0" class="grl-card">
+        <EmptyState icon="📁" title="مفيش مجموعات لسه" description="ابدأ بإنشاء أول مجموعة" tone="brand">
           <template #actions>
-            <button v-if="isAdmin" @click="openAdd" class="btn-primary">+ اعمل أول مجموعة</button>
+            <button v-if="isAdmin" @click="openAdd" class="grl-btn-solid">اعمل أول مجموعة</button>
           </template>
         </EmptyState>
       </div>
 
+      <!-- كروت المجموعات -->
       <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <article
-          v-for="g in groups"
-          :key="g.id"
-          class="group rounded-2xl border border-border bg-card p-5 hover:border-brand/40 hover:shadow-sm transition-all"
-        >
-          <div class="flex items-start justify-between gap-3 mb-3">
-            <div class="flex items-center gap-3 min-w-0">
-              <div class="w-11 h-11 rounded-xl bg-brand/10 text-brand flex items-center justify-center text-lg font-bold shrink-0">
-                {{ g.name.charAt(0) }}
-              </div>
-              <div class="min-w-0">
-                <h2 class="font-semibold text-navy truncate">{{ g.name }}</h2>
-                <p class="text-xs text-navy/60 truncate">{{ g.servant_name || 'بدون خادم' }}</p>
-              </div>
-            </div>
-            <div class="flex flex-col items-end gap-1 shrink-0">
-              <span class="text-[11px] px-2 py-0.5 rounded-full bg-gold/15 text-gold">👥 {{ g.members_count }}</span>
-              <span class="text-[11px] tabular-nums" :class="g.attendance_rate >= 70 ? 'text-success' : 'text-danger'">{{ g.attendance_rate }}% حضور</span>
-              <span class="text-[11px] font-bold text-gold tabular-nums">🏆 {{ g.score }} نقطة</span>
+        <article v-for="g in groups" :key="g.id" class="grl-card grl-group" :class="g.attendance_rate >= 70 ? 't-aqua' : 't-coral'">
+
+          <div class="flex items-center gap-3.5 mb-4">
+            <span class="grl-avatar">{{ (g.name || '?').charAt(0) }}</span>
+            <div class="min-w-0 flex-1">
+              <h2 class="font-extrabold text-lg truncate">{{ g.name }}</h2>
+              <p class="grl-muted text-xs truncate mt-0.5">{{ g.servant_name || 'بدون خادم' }}</p>
             </div>
           </div>
 
-          <p v-if="g.description" class="text-sm text-navy/70 mb-3 line-clamp-2">{{ g.description }}</p>
+          <p v-if="g.description" class="grl-muted text-sm mb-4 grl-clamp">{{ g.description }}</p>
 
-          <div class="flex items-center justify-end gap-1 pt-2 border-t border-border">
-            <router-link :to="`/groups/${g.id}`" class="text-brand text-xs font-medium hover:bg-brand/10 px-2.5 py-1.5 rounded-lg">عرض</router-link>
-            <button v-if="isAdmin" @click="openEdit(g)" class="text-gold text-xs font-medium hover:bg-gold/10 px-2.5 py-1.5 rounded-lg">تعديل</button>
-            <button v-if="isAdmin" @click="remove(g.id, g.name)" class="text-danger text-xs font-medium hover:bg-danger/10 px-2.5 py-1.5 rounded-lg">حذف</button>
+          <div class="grid grid-cols-3 gap-2 mb-4 text-center">
+            <div class="grl-tile">
+              <p class="grl-muted text-[11px] font-semibold">أعضاء</p>
+              <p class="font-extrabold text-xl tabular-nums">{{ g.members_count }}</p>
+            </div>
+            <div class="grl-tile">
+              <p class="grl-muted text-[11px] font-semibold">حضور</p>
+              <p class="grl-num font-extrabold text-xl tabular-nums">{{ g.attendance_rate }}%</p>
+            </div>
+            <div class="grl-tile t-saffron">
+              <p class="grl-muted text-[11px] font-semibold">نقاط</p>
+              <p class="grl-num font-extrabold text-xl tabular-nums">{{ g.score }}</p>
+            </div>
+          </div>
+
+          <div class="grl-bar mb-4"><i :style="{ width: Math.min(100, Number(g.attendance_rate) || 0) + '%' }"></i></div>
+
+          <div class="flex items-center justify-end gap-1.5 pt-3 grl-top-line">
+            <router-link :to="`/groups/${g.id}`" class="grl-act t-lapis">عرض</router-link>
+            <button v-if="isAdmin" @click="openEdit(g)" class="grl-act t-saffron">تعديل</button>
+            <button v-if="isAdmin" @click="remove(g.id, g.name)" class="grl-act t-coral">حذف</button>
           </div>
         </article>
       </div>
     </div>
 
-    <!-- Modal -->
-    <div v-if="showModal" class="fixed inset-0 bg-black/50 flex items-center justify-center px-4 z-50 overflow-y-auto">
-      <div class="bg-card rounded-xl shadow-lg w-full max-w-md p-6 my-8 border border-border">
-        <h2 class="text-lg font-semibold text-navy mb-4">{{ editingId ? 'تعديل مجموعة' : 'إضافة مجموعة' }}</h2>
-        <form @submit.prevent="save" class="space-y-3">
+    <!-- نافذة الإضافة / التعديل -->
+    <div v-if="showModal" class="grl-overlay" @click.self="showModal = false">
+      <div class="grl-modal">
+        <h2 class="text-xl font-extrabold mb-4">{{ editingId ? 'تعديل مجموعة' : 'إضافة مجموعة' }}</h2>
+        <form @submit.prevent="save" class="space-y-3.5">
           <div>
-            <label class="block text-sm font-medium mb-1 text-navy">اسم المجموعة <span class="text-danger">*</span></label>
-            <input v-model.trim="form.name" class="input" :class="{ 'input-error': errors.name }" />
-            <p v-if="errors.name" class="error-text">{{ errors.name }}</p>
+            <label class="grl-label">اسم المجموعة <span class="grl-req">*</span></label>
+            <input v-model.trim="form.name" class="grl-input" :class="{ 'grl-err': errors.name }" />
+            <p v-if="errors.name" class="grl-err-text">{{ errors.name }}</p>
           </div>
           <div>
-            <label class="block text-sm font-medium mb-1 text-navy">الوصف</label>
-            <textarea v-model.trim="form.description" rows="2" class="input resize-none"></textarea>
+            <label class="grl-label">الوصف</label>
+            <textarea v-model.trim="form.description" rows="2" class="grl-input resize-none"></textarea>
           </div>
           <div>
-            <label class="block text-sm font-medium mb-1 text-navy">الخادم الرئيسي</label>
-            <select v-model="form.servant_id" class="input">
+            <label class="grl-label">الخادم الرئيسي</label>
+            <select v-model="form.servant_id" class="grl-input">
               <option value="">بدون</option>
               <option v-for="s in servants" :key="s.id" :value="s.id">{{ s.name }}</option>
             </select>
           </div>
           <div>
-            <label class="block text-sm font-medium mb-1 text-navy">الخادم المساعد</label>
-            <select v-model="form.co_servant_id" class="input">
+            <label class="grl-label">الخادم المساعد</label>
+            <select v-model="form.co_servant_id" class="grl-input">
               <option value="">بدون</option>
               <option v-for="s in servants" :key="s.id" :value="s.id">{{ s.name }}</option>
             </select>
           </div>
           <div class="flex justify-end gap-2 pt-2">
-            <button type="button" @click="showModal = false" class="btn-cancel" :disabled="saving">إلغاء</button>
-            <button type="submit" :disabled="saving" class="btn-success flex items-center gap-2">
-              <span v-if="saving" class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+            <button type="button" @click="showModal = false" class="grl-btn-line" :disabled="saving">إلغاء</button>
+            <button type="submit" :disabled="saving" class="grl-btn-solid disabled:opacity-50">
+              <span v-if="saving" class="grl-spin"></span>
               {{ saving ? 'جاري الحفظ...' : (editingId ? 'حفظ' : 'إضافة') }}
             </button>
           </div>
@@ -142,6 +152,13 @@ const errors = reactive({})
 const successMessage = ref('')
 
 const form = reactive({ name: '', description: '', servant_id: '', co_servant_id: '' })
+
+// ملخص
+const totalMembers = computed(() => groups.value.reduce((s, g) => s + (Number(g.members_count) || 0), 0))
+const avgRate = computed(() => {
+  if (!groups.value.length) return 0
+  return Math.round(groups.value.reduce((s, g) => s + (Number(g.attendance_rate) || 0), 0) / groups.value.length)
+})
 
 function goBack() {
   if (window.history.length > 1) router.back()
@@ -244,20 +261,62 @@ async function loadData() {
 onMounted(loadData)
 </script>
 
-<style scoped>
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.25s ease;
+<style>
+/* نفس هوية الداشبورد: حبر + لازورد + زعفران + أكوا + مرجاني */
+.grl {
+  --hero: 11 27 58; --lapis: 47 91 255; --aqua: 14 165 146; --saffron: 232 163 23; --coral: 226 85 88;
+  --page: 243 246 252; --card: 255 255 255; --line: 228 233 243; --text: 14 27 51; --muted: 99 112 140;
+  background: rgb(var(--page)); color: rgb(var(--text));
 }
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
+:is(.dark, [data-theme='dark']) .grl {
+  --hero: 20 36 84; --lapis: 125 154 255; --aqua: 45 212 191; --saffron: 251 191 36; --coral: 255 120 120;
+  --page: 8 14 30; --card: 15 25 50; --line: 33 47 84; --text: 232 238 251; --muted: 142 158 192;
 }
+.grl .t-lapis { --tone: var(--lapis); }
+.grl .t-aqua { --tone: var(--aqua); }
+.grl .t-saffron { --tone: var(--saffron); }
+.grl .t-coral { --tone: var(--coral); }
+.grl .grl-muted { color: rgb(var(--muted)); }
+.grl .grl-num { color: rgb(var(--tone, var(--text))); }
 
-.line-clamp-2 {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
+.grl .grl-card { background: rgb(var(--card)); border: 1px solid rgb(var(--line)); border-radius: 1.5rem; padding: 1.1rem; }
+.grl .grl-group { position: relative; overflow: hidden; padding: 1.25rem; transition: transform 0.15s ease, border-color 0.15s, box-shadow 0.15s; }
+.grl .grl-group::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: 0; width: 4px; background: rgb(var(--tone)); }
+.grl .grl-group:hover { transform: translateY(-2px); border-color: rgb(var(--tone) / 0.55); box-shadow: 0 14px 30px -18px rgb(var(--tone) / 0.7); }
+.grl .grl-top-line { border-top: 1px solid rgb(var(--line)); }
+.grl .grl-avatar { width: 3rem; height: 3rem; border-radius: 1rem; display: grid; place-items: center; flex-shrink: 0; font-size: 1.25rem; font-weight: 800; background: rgb(var(--tone) / 0.14); color: rgb(var(--tone)); }
+.grl .grl-tile { border-radius: 1rem; padding: 0.6rem 0.4rem; background: rgb(var(--page)); border: 1px solid rgb(var(--line)); }
+.grl .grl-bar { height: 7px; border-radius: 99px; background: rgb(var(--line)); overflow: hidden; }
+.grl .grl-bar > i { display: block; height: 100%; border-radius: inherit; background: rgb(var(--tone)); transition: width 0.6s ease; }
+.grl .grl-clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+.grl .grl-stat { position: relative; overflow: hidden; background: rgb(var(--card)); border: 1px solid rgb(var(--line)); border-radius: 1.5rem; padding: 1.1rem 1.2rem; }
+.grl .grl-stat::before { content: ''; position: absolute; inset-inline: 0; top: 0; height: 3px; background: rgb(var(--tone)); }
+
+.grl .grl-btn-solid, .grl .grl-btn-line { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; border-radius: 0.95rem; font-size: 0.85rem; font-weight: 800; padding: 0.65rem 1.15rem; transition: all 0.15s; }
+.grl .grl-btn-solid { background: rgb(var(--hero)); color: #fff; }
+.grl .grl-btn-solid:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 10px 22px -12px rgb(var(--hero) / 0.8); }
+.grl .grl-btn-line { border: 1px solid rgb(var(--line)); color: rgb(var(--muted)); background: rgb(var(--card)); }
+.grl .grl-btn-line:hover:not(:disabled) { color: rgb(var(--lapis)); border-color: rgb(var(--lapis) / 0.6); }
+.grl .grl-act { padding: 0.35rem 0.85rem; border-radius: 0.75rem; font-size: 0.75rem; font-weight: 800; background: rgb(var(--tone) / 0.12); color: rgb(var(--tone)); transition: all 0.15s; }
+.grl .grl-act:hover { background: rgb(var(--tone)); color: #fff; }
+
+.grl .grl-toast { margin-bottom: 1rem; border-radius: 1rem; padding: 0.75rem 1rem; font-size: 0.875rem; font-weight: 700; background: rgb(var(--aqua) / 0.13); border: 1px solid rgb(var(--aqua) / 0.4); color: rgb(var(--aqua)); }
+
+.grl .grl-input { width: 100%; border-radius: 1rem; border: 1px solid rgb(var(--line)); background: rgb(var(--card)); color: rgb(var(--text)); padding: 0.7rem 0.95rem; font-size: 0.875rem; transition: border-color 0.15s, box-shadow 0.15s; }
+.grl .grl-input:focus { outline: none; border-color: rgb(var(--lapis)); box-shadow: 0 0 0 3px rgb(var(--lapis) / 0.18); }
+.grl .grl-input.grl-err { border-color: rgb(var(--coral)); }
+.grl .grl-label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.35rem; }
+.grl .grl-req { color: rgb(var(--coral)); }
+.grl .grl-err-text { color: rgb(var(--coral)); font-size: 0.75rem; margin-top: 0.25rem; }
+.grl .grl-spin { width: 1rem; height: 1rem; border-radius: 99px; border: 2px solid rgb(255 255 255 / 0.3); border-top-color: #fff; animation: grl-spin 0.8s linear infinite; }
+@keyframes grl-spin { to { transform: rotate(360deg); } }
+
+.grl .grl-overlay { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 1rem; overflow-y: auto; background: rgb(6 12 28 / 0.6); backdrop-filter: blur(6px); }
+.grl .grl-modal { width: 100%; max-width: 28rem; margin: 2rem 0; border-radius: 1.75rem; padding: 1.5rem; background: rgb(var(--card)); border: 1px solid rgb(var(--line)); box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.5); }
+
+.grl .fade-enter-active, .grl .fade-leave-active { transition: opacity 0.25s ease; }
+.grl .fade-enter-from, .grl .fade-leave-to { opacity: 0; }
+.grl a:focus-visible, .grl button:focus-visible, .grl input:focus-visible, .grl select:focus-visible, .grl textarea:focus-visible { outline: 2px solid rgb(var(--lapis)); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .grl * { transition: none !important; animation: none !important; } }
 </style>

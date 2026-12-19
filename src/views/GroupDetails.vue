@@ -1,162 +1,140 @@
 <template>
-  <div class="min-h-screen bg-page" dir="rtl">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+  <div class="grp min-h-screen" dir="rtl">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-9 pb-24">
 
-      <!-- Loading -->
-      <div v-if="loading" class="space-y-6 animate-pulse" aria-busy="true" aria-live="polite">
-        <div class="flex items-center gap-4">
-          <div class="w-14 h-14 rounded-2xl bg-navy/5"></div>
-          <div class="space-y-2">
-            <div class="h-6 w-40 rounded bg-navy/5"></div>
-            <div class="h-4 w-56 rounded bg-navy/5"></div>
-          </div>
-        </div>
-        <div class="h-32 rounded-2xl bg-navy/5"></div>
+      <!-- التحميل -->
+      <div v-if="loading" class="space-y-4 animate-pulse motion-reduce:animate-none" aria-busy="true" aria-live="polite">
+        <div class="grp-skel h-52 !rounded-[2rem]"></div>
+        <div class="grp-skel h-44"></div>
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <div v-for="i in 4" :key="i" class="h-20 rounded-2xl bg-navy/5"></div>
+          <div v-for="i in 4" :key="i" class="grp-skel h-24"></div>
         </div>
-        <div class="h-64 rounded-2xl bg-navy/5"></div>
+        <div class="grp-skel h-64"></div>
         <span class="sr-only">جارٍ التحميل...</span>
       </div>
 
-      <!-- Not found / error -->
-      <div v-else-if="!group" class="rounded-2xl border border-border bg-card p-8 text-center">
-        <div class="mx-auto mb-3 w-12 h-12 rounded-full bg-danger/10 text-danger flex items-center justify-center">
-          <Icon name="alert" class="w-5 h-5" />
-        </div>
+      <!-- غير موجودة / خطأ -->
+      <div v-else-if="!group" class="grp-card p-8 text-center">
+        <span class="grp-avatar t-coral mx-auto mb-3 !w-12 !h-12"><Icon name="alert" class="w-5 h-5" /></span>
         <template v-if="notFound">
-          <p class="text-navy font-medium mb-1">المجموعة غير موجودة</p>
-          <p class="text-sm text-navy/60 mb-5">يمكن اتحذفت أو اللينك غلط</p>
+          <p class="font-extrabold mb-1">المجموعة غير موجودة</p>
+          <p class="grp-muted text-sm mb-5">يمكن اتحذفت أو اللينك غلط</p>
         </template>
         <template v-else>
-          <p class="text-navy font-medium mb-1">حصلت مشكلة في التحميل</p>
-          <p class="text-sm text-navy/60 mb-5">{{ loadError }}</p>
+          <p class="font-extrabold mb-1">حصلت مشكلة في التحميل</p>
+          <p class="grp-muted text-sm mb-5">{{ loadError }}</p>
         </template>
         <div class="flex justify-center gap-2 flex-wrap">
-          <button
-            v-if="!notFound"
-            @click="loadData()"
-            class="inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm text-white hover:opacity-90 transition-opacity"
-          >
-            إعادة المحاولة
-          </button>
-          <router-link
-            to="/groups"
-            class="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm text-navy/70 hover:text-brand transition-colors"
-          >
-            <Icon name="arrow-right" class="w-4 h-4" />
-            رجوع للمجموعات
-          </router-link>
+          <button v-if="!notFound" @click="loadData()" class="grp-btn-solid">إعادة المحاولة</button>
+          <router-link to="/groups" class="grp-btn-line">رجوع للمجموعات</router-link>
         </div>
       </div>
 
       <template v-else>
 
-        <!-- Header -->
-        <PageHeader
-          :title="group.name"
-          :subtitle="`تفاصيل المجموعة · ${group.servant_name || 'بدون خادم'} ${group.co_servant_name ? '· مساعد: ' + group.co_servant_name : ''}`"
-          showHome
-        >
-          <template #actions>
-            <router-link
-              :to="`/groups/${group.id}/challenges`"
-              class="inline-flex items-center gap-1.5 rounded-lg bg-gold px-3.5 py-2 text-sm text-white font-medium hover:opacity-90 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40"
-            >
-              <Icon name="trophy" class="w-4 h-4" />
-              التحديات
-            </router-link>
+        <!-- الهيرو -->
+        <section class="grp-hero mb-5">
+          <svg viewBox="0 0 200 200" class="absolute -start-16 -bottom-20 w-72 h-72 pointer-events-none" aria-hidden="true">
+            <circle cx="100" cy="100" r="96" fill="none" stroke="rgb(255 255 255 / .07)" stroke-width="1.5" />
+            <circle cx="100" cy="100" r="68" fill="none" stroke="rgb(255 255 255 / .07)" stroke-width="1.5" />
+            <path fill="rgb(255 255 255 / .06)" d="M92 52h16v40h40v16h-40v40H92v-40H52V92h40z" />
+          </svg>
 
-            <!-- ترشيح ليدر - للخادم المسؤول أو المساعد فقط -->
-            <button
-              v-if="isResponsibleServant && !group.leader_id && !group.leader_pending"
-              @click="openNominateLeader"
-              class="inline-flex items-center gap-1.5 rounded-lg bg-brand px-3.5 py-2 text-sm text-white font-medium hover:opacity-90 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
-            >
-              <Icon name="user" class="w-4 h-4" />
-              ترشيح ليدر
-            </button>
-
-            <!-- إذا فيه ترشيح معلق -->
-            <div v-else-if="isResponsibleServant && group.leader_pending" class="inline-flex items-center gap-2 px-3.5 py-2 text-sm text-gold font-medium bg-gold/10 rounded-lg">
-              <Icon name="clock" class="w-4 h-4" />
-              <span>بانتظار الموافقة: {{ group.leader_pending_name || 'عضو' }}</span>
+          <div class="relative p-6 sm:p-9">
+            <div class="flex items-center gap-2 flex-wrap">
+              <router-link to="/groups" class="grp-pill hover:bg-white/20 transition-colors">
+                <Icon name="arrow-right" class="w-3.5 h-3.5" />
+                المجموعات
+              </router-link>
+              <router-link to="/" class="grp-pill hover:bg-white/20 transition-colors">الرئيسية</router-link>
             </div>
 
-            <!-- إذا فيه ليدر معتمد -->
-            <div v-else-if="group.leader_id" class="inline-flex items-center gap-2 px-3.5 py-2 text-sm text-success font-medium bg-success/10 rounded-lg">
-              <Icon name="trophy" class="w-4 h-4" />
-              <span>ليد معتمد: {{ group.leader_name || 'عضو' }}</span>
-            </div>
-          </template>
-        </PageHeader>
+            <p class="mt-5 text-sm" style="color: rgb(255 255 255 / .7)">تفاصيل المجموعة</p>
+            <h1 class="mt-1 text-3xl sm:text-5xl font-extrabold leading-tight">{{ group.name }}</h1>
+            <p class="mt-3 text-[15px]" style="color: rgb(255 255 255 / .8)">
+              {{ group.servant_name || 'بدون خادم' }}<span v-if="group.co_servant_name"> · مساعد: {{ group.co_servant_name }}</span>
+            </p>
 
-        <!-- Success -->
+            <div class="flex items-center gap-2.5 flex-wrap mt-6">
+              <router-link :to="`/groups/${group.id}/challenges`" class="grp-btn-gold">
+                <Icon name="trophy" class="w-4 h-4" />
+                التحديات
+              </router-link>
+
+              <button
+                v-if="isResponsibleServant && !group.leader_id && !group.leader_pending"
+                @click="openNominateLeader"
+                class="grp-btn-glass"
+              >
+                <Icon name="user" class="w-4 h-4" />
+                ترشيح ليدر
+              </button>
+
+              <span v-else-if="isResponsibleServant && group.leader_pending" class="grp-pill !py-2 !px-4">
+                <Icon name="clock" class="w-4 h-4" />
+                بانتظار الموافقة: {{ group.leader_pending_name || 'عضو' }}
+              </span>
+
+              <span v-else-if="group.leader_id" class="grp-pill !py-2 !px-4">
+                <Icon name="trophy" class="w-4 h-4" />
+                ليد معتمد: {{ group.leader_name || 'عضو' }}
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <!-- نجاح -->
         <transition name="fade">
-          <div
-            v-if="successMessage"
-            class="mb-5 flex items-center gap-2.5 rounded-xl border border-success/30 bg-success/5 px-4 py-3 text-sm text-success"
-            role="status"
-          >
-            <Icon name="check" class="w-4 h-4 shrink-0" />
+          <div v-if="successMessage" class="grp-toast" role="status">
+            <Icon name="check" class="w-4 h-4" />
             <span>{{ successMessage }}</span>
           </div>
         </transition>
 
-        <!-- Description -->
-        <section v-if="group.description" class="rounded-2xl border border-border bg-card p-4 sm:p-5 mb-5">
-          <p class="text-sm text-navy/70 leading-relaxed">{{ group.description }}</p>
+        <!-- الوصف -->
+        <section v-if="group.description" class="grp-card p-4 sm:p-5 mb-5">
+          <p class="grp-muted text-sm leading-relaxed">{{ group.description }}</p>
         </section>
 
-        <!-- Score -->
-        <section
-          class="rounded-2xl border border-border bg-gradient-to-l from-gold/5 to-transparent p-5 sm:p-6 mb-5"
-          aria-labelledby="score-title"
-        >
+        <!-- النقاط -->
+        <section class="grp-card p-5 sm:p-6 mb-5" :class="'t-' + scoreTone(scoreData.total)" aria-labelledby="score-title">
           <div class="flex items-start justify-between gap-4 mb-4">
             <div class="min-w-0">
-              <h2 id="score-title" class="text-base font-semibold text-navy flex items-center gap-2">
-                <Icon name="trophy" class="w-4 h-4 text-gold" />
+              <h2 id="score-title" class="text-lg font-extrabold flex items-center gap-2">
+                <span class="grp-chip !w-9 !h-9"><Icon name="trophy" class="w-4 h-4" /></span>
                 نقاط المجموعة
               </h2>
-              <p class="text-xs text-navy/50 mt-0.5">محسوبة من الحضور والافتقاد والتحديات</p>
+              <p class="grp-muted text-xs mt-2">محسوبة من الحضور والافتقاد والتحديات</p>
             </div>
-            <div class="text-left shrink-0">
-              <p class="text-3xl font-bold tabular-nums leading-none" :class="scoreLevelClass(scoreData.total)">
-                {{ scoreData.total }}
-              </p>
-              <p class="text-xs mt-1 inline-flex items-center gap-1" :class="scoreLevelClass(scoreData.total)">
-                <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+            <div class="text-start shrink-0">
+              <p class="grp-num text-5xl font-extrabold tabular-nums leading-none">{{ scoreData.total }}</p>
+              <p class="grp-num text-xs font-bold mt-2 inline-flex items-center gap-1.5">
+                <i class="grp-dot"></i>
                 {{ scoreLevelLabel(scoreData.total) }}
               </p>
             </div>
           </div>
 
-          <ul v-if="scoreData.breakdown.length > 0" class="divide-y divide-border">
-            <li v-for="(b, i) in scoreData.breakdown" :key="i" class="flex items-center justify-between py-2.5 text-sm gap-3">
+          <ul v-if="scoreData.breakdown.length > 0" class="grp-divide">
+            <li v-for="(b, i) in scoreData.breakdown" :key="i" class="flex items-center justify-between py-3 text-sm gap-3">
               <div class="flex items-center gap-2.5 min-w-0">
                 <span class="text-base shrink-0">{{ b.icon }}</span>
-                <span class="text-navy truncate">{{ b.label }}</span>
+                <span class="truncate font-semibold">{{ b.label }}</span>
               </div>
-              <span class="shrink-0 font-bold tabular-nums" :class="b.points >= 0 ? 'text-success' : 'text-danger'">
+              <span class="grp-pill-soft shrink-0 tabular-nums" :class="b.points >= 0 ? 't-aqua' : 't-coral'">
                 {{ b.points > 0 ? '+' : '' }}{{ b.points }}
               </span>
             </li>
           </ul>
 
           <div v-else class="text-center py-6">
-            <div class="mx-auto mb-2 w-10 h-10 rounded-full bg-navy/5 text-navy/40 flex items-center justify-center">
-              <Icon name="chart" class="w-5 h-5" />
-            </div>
-            <p class="text-sm text-navy/60">مفيش معايير متاحة لحساب النقاط لسه</p>
+            <span class="grp-avatar t-muted mx-auto mb-2 !w-10 !h-10"><Icon name="chart" class="w-5 h-5" /></span>
+            <p class="grp-muted text-sm">مفيش معايير متاحة لحساب النقاط لسه</p>
           </div>
         </section>
 
-        <!-- Stats -->
-        <section
-          class="grid grid-cols-2 md:grid-cols-4 gap-px rounded-2xl overflow-hidden border border-border bg-border mb-5"
-          aria-label="إحصائيات"
-        >
+        <!-- الإحصائيات -->
+        <section class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5" aria-label="إحصائيات">
           <Stat
             label="نسبة الحضور"
             :value="attendanceRate === null ? '—' : `${attendanceRate}%`"
@@ -169,12 +147,7 @@
             :tone="needsFollowupCount ? 'gold' : 'muted'"
             :hint="`ما اتفتقدوش من ${FOLLOWUP_THRESHOLD_DAYS_CALC} يوم`"
           />
-          <Stat
-            label="متوسط الخطر"
-            :value="avgRisk"
-            :tone="avgRisk >= 50 ? 'danger' : 'ok'"
-            hint="من 100"
-          />
+          <Stat label="متوسط الخطر" :value="avgRisk" :tone="avgRisk >= 50 ? 'danger' : 'ok'" hint="من 100" />
           <Stat
             label="غياب متتالي"
             :value="consecutiveAbsent.length"
@@ -183,176 +156,126 @@
           />
         </section>
 
-        <!-- Members -->
-        <section class="rounded-2xl border border-border bg-card" aria-labelledby="members-title">
-          <div class="flex flex-wrap items-center justify-between gap-3 px-5 sm:px-6 pt-5 pb-4 border-b border-border">
-            <h2 id="members-title" class="text-base font-semibold text-navy flex items-center gap-2">
-              <Icon name="users" class="w-4 h-4 text-navy/60" />
+        <!-- الأعضاء -->
+        <section class="grp-card overflow-hidden" aria-labelledby="members-title">
+          <div class="flex flex-wrap items-center justify-between gap-3 px-5 sm:px-6 pt-5 pb-4 grp-bottom-line">
+            <h2 id="members-title" class="text-lg font-extrabold flex items-center gap-2">
               الأعضاء
-              <span class="text-sm font-normal text-navy/50">({{ members.length }})</span>
+              <span class="grp-count">{{ members.length }}</span>
             </h2>
 
             <div class="flex items-center gap-2 flex-wrap">
-              <div v-if="members.length > 1" class="flex rounded-lg bg-page p-0.5 text-xs" role="group" aria-label="ترتيب الأعضاء">
+              <div v-if="members.length > 1" class="grp-tabs" role="group" aria-label="ترتيب الأعضاء">
                 <button
                   v-for="o in sortOptions"
                   :key="o.value"
                   type="button"
                   @click="sortBy = o.value"
-                  class="px-2.5 py-1 rounded-md transition-colors"
-                  :class="sortBy === o.value ? 'bg-card text-navy shadow-sm font-medium' : 'text-navy/60 hover:text-navy'"
+                  class="grp-tab"
+                  :class="{ on: sortBy === o.value }"
                   :aria-pressed="sortBy === o.value"
-                >
-                  {{ o.label }}
-                </button>
+                >{{ o.label }}</button>
               </div>
 
-              <button
-                type="button"
-                @click="openAdd"
-                class="inline-flex items-center gap-1.5 rounded-lg bg-brand px-3.5 py-2 text-sm text-white font-medium hover:opacity-90 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
-              >
+              <button type="button" @click="openAdd" class="grp-btn-solid !py-2.5">
                 <Icon name="plus" class="w-4 h-4" />
                 إضافة أعضاء
               </button>
             </div>
           </div>
 
-          <!-- Empty -->
           <div v-if="members.length === 0" class="px-5 sm:px-6 py-12 text-center">
-            <div class="mx-auto mb-3 w-12 h-12 rounded-full bg-page text-navy/40 flex items-center justify-center">
-              <Icon name="users" class="w-5 h-5" />
-            </div>
-            <p class="text-sm text-navy/60 mb-4">مفيش أعضاء في المجموعة دي لسه</p>
-            <button
-              type="button"
-              @click="openAdd"
-              class="inline-flex items-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-sm text-white font-medium hover:opacity-90 transition-opacity"
-            >
+            <span class="grp-avatar t-muted mx-auto mb-3 !w-12 !h-12"><Icon name="users" class="w-5 h-5" /></span>
+            <p class="grp-muted text-sm mb-4">مفيش أعضاء في المجموعة دي لسه</p>
+            <button type="button" @click="openAdd" class="grp-btn-solid">
               <Icon name="plus" class="w-4 h-4" />
               أضف من المخدومين بدون مجموعة
             </button>
           </div>
 
-          <ul v-else class="divide-y divide-border">
-            <li
-              v-for="r in memberRows"
-              :key="r.id"
-              class="flex items-center gap-3 px-5 sm:px-6 py-3 hover:bg-page/40 transition-colors"
-            >
-              <div class="w-9 h-9 rounded-lg bg-brand/10 text-brand text-sm font-bold flex items-center justify-center shrink-0">
-                {{ r.full_name.charAt(0) }}
-              </div>
+          <ul v-else class="grp-divide">
+            <li v-for="r in memberRows" :key="r.id" class="flex items-center gap-3.5 px-5 sm:px-6 py-3.5 grp-row">
+              <span class="grp-avatar t-lapis">{{ r.full_name.charAt(0) }}</span>
 
               <div class="min-w-0 flex-1">
-                <router-link
-                  :to="`/members/${r.id}`"
-                  class="text-sm font-medium text-navy hover:text-brand transition-colors truncate block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 rounded"
-                >
+                <router-link :to="`/members/${r.id}`" class="text-sm font-extrabold truncate block hover:underline">
                   {{ r.full_name }}
                 </router-link>
-                <p class="text-xs text-navy/50 truncate">
-                  {{ r.grade || '—' }}<span v-if="r.address"> • {{ r.address }}</span>
-                  <span v-if="r.servant_name"> • {{ r.servant_name }}</span>
+                <p class="grp-muted text-xs truncate mt-0.5">
+                  {{ r.grade || '—' }}<span v-if="r.address"> • {{ r.address }}</span><span v-if="r.servant_name"> • {{ r.servant_name }}</span>
                 </p>
 
-                <div class="flex flex-wrap gap-1.5 mt-1.5">
-                  <span class="chip" :class="rateChip(r.rate)">
+                <div class="flex flex-wrap gap-1.5 mt-2">
+                  <span class="grp-pill-soft" :class="rateTone(r.rate)">
                     {{ r.rate === null ? 'مفيش حضور مسجّل' : `${r.rate}% حضور` }}
                   </span>
-                  <span v-if="r.streak >= 2" class="chip bg-danger/10 text-danger">غايب {{ r.streak }} ورا بعض</span>
-                  <span v-if="r.needsFollowup" class="chip bg-gold/15 text-gold">
+                  <span v-if="r.streak >= 2" class="grp-pill-soft t-coral">غايب {{ r.streak }} ورا بعض</span>
+                  <span v-if="r.needsFollowup" class="grp-pill-soft t-saffron">
                     {{ r.followupDays === null ? 'ما اتفتقدش' : `آخر افتقاد من ${r.followupDays} يوم` }}
                   </span>
-                  <span v-else class="chip bg-navy/5 text-navy/50">افتُقد من {{ r.followupDays }} يوم</span>
+                  <span v-else class="grp-pill-soft t-muted">افتُقد من {{ r.followupDays }} يوم</span>
                 </div>
               </div>
 
-              <div class="shrink-0 text-center" :title="'درجة الخطر'">
-                <p class="text-lg font-bold tabular-nums leading-none" :class="riskText(r.risk)">{{ r.risk }}</p>
-                <p class="text-[10px] text-navy/40 mt-1">خطر</p>
+              <div class="shrink-0 text-center grp-risk" :class="riskTone(r.risk)" title="درجة الخطر">
+                <p class="grp-num text-xl font-extrabold tabular-nums leading-none">{{ r.risk }}</p>
+                <p class="grp-muted text-[10px] mt-1 font-semibold">خطر</p>
               </div>
             </li>
           </ul>
         </section>
 
-        <!-- ============ Group Servants (Visible to all who can see the group) ============ -->
-        <section v-if="groupServants.length > 0" class="rounded-2xl border border-border bg-card mt-5" aria-labelledby="servants-title">
-          <div class="flex items-center justify-between gap-3 px-5 pt-5 pb-4 border-b border-border">
-            <h2 id="servants-title" class="text-base font-semibold text-navy flex items-center gap-2">
-              <Icon name="users" class="w-4 h-4 text-gold" />
+        <!-- خدام المجموعة -->
+        <section v-if="groupServants.length > 0" class="grp-card overflow-hidden mt-5" aria-labelledby="servants-title">
+          <div class="flex items-center justify-between gap-3 px-5 pt-5 pb-4 grp-bottom-line">
+            <h2 id="servants-title" class="text-lg font-extrabold flex items-center gap-2">
               خدام المجموعة
-              <span class="text-sm font-normal text-navy/50">({{ groupServants.length }})</span>
+              <span class="grp-count">{{ groupServants.length }}</span>
             </h2>
-            <button
-              v-if="user.role === 'admin'"
-              @click="showServantsModal = true"
-              class="inline-flex items-center gap-1.5 rounded-lg bg-gold px-3.5 py-2 text-sm text-white font-medium hover:opacity-90"
-            >
+            <button v-if="user.role === 'admin'" @click="showServantsModal = true" class="grp-btn-solid !py-2.5">
               <Icon name="plus" class="w-4 h-4" />
               إضافة خادم
             </button>
           </div>
 
-          <ul class="divide-y divide-border">
-            <li v-for="s in groupServants" :key="s.servant_id" class="flex items-center justify-between px-5 py-3">
-              <div class="flex items-center gap-3">
-                <div class="w-8 h-8 rounded-lg bg-gold/10 text-gold text-xs font-bold flex items-center justify-center">
-                  {{ s.servant_name.charAt(0) }}
-                </div>
-                <div>
-                  <p class="text-sm font-medium text-navy">{{ s.servant_name }}</p>
-                  <p class="text-xs text-navy/50">{{ s.servant_email }}</p>
+          <ul class="grp-divide">
+            <li v-for="s in groupServants" :key="s.servant_id" class="flex items-center justify-between gap-3 px-5 py-3.5 grp-row">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="grp-avatar t-saffron !w-10 !h-10 text-sm">{{ s.servant_name.charAt(0) }}</span>
+                <div class="min-w-0">
+                  <p class="text-sm font-extrabold truncate">{{ s.servant_name }}</p>
+                  <p class="grp-muted text-xs truncate">{{ s.servant_email }}</p>
                 </div>
               </div>
-              <button
-                v-if="user.role === 'admin'"
-                @click="removeServant(s.servant_id)"
-                class="text-danger hover:bg-danger/10 px-2 py-1 rounded text-xs"
-              >
-                إزالة
-              </button>
+              <button v-if="user.role === 'admin'" @click="removeServant(s.servant_id)" class="grp-act t-coral">إزالة</button>
             </li>
           </ul>
         </section>
 
-        <!-- Add Servants Modal (Admin Only) -->
+        <!-- نافذة إضافة خادم (أدمن) -->
         <transition name="fade">
-          <div
-            v-if="showServantsModal"
-            class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
-            @click.self="showServantsModal = false"
-          >
-            <div class="w-full max-w-md rounded-2xl bg-card border border-border shadow-xl">
-              <div class="flex items-center justify-between px-5 pt-5 pb-3 border-b border-border">
-                <h3 class="text-lg font-semibold text-navy">إضافة خادم للمجموعة</h3>
-                <button @click="showServantsModal = false" class="w-9 h-9 rounded-full text-navy/60 hover:bg-page hover:text-navy flex items-center justify-center">
-                  <Icon name="x" class="w-5 h-5" />
-                </button>
+          <div v-if="showServantsModal" class="grp-overlay" @click.self="showServantsModal = false">
+            <div class="grp-sheet !max-w-md">
+              <div class="flex items-center justify-between px-5 pt-5 pb-3">
+                <h3 class="text-lg font-extrabold">إضافة خادم للمجموعة</h3>
+                <button @click="showServantsModal = false" class="grp-x" aria-label="إغلاق"><Icon name="x" class="w-5 h-5" /></button>
               </div>
-              <div class="px-5 py-3 border-b border-border">
-                <input v-model="servantSearch" type="search" placeholder="ابحث بالاسم أو الإيميل..." class="input w-full" />
+              <div class="px-5 pb-3 grp-bottom-line">
+                <input v-model="servantSearch" type="search" placeholder="ابحث بالاسم أو الإيميل..." class="grp-input" />
               </div>
               <div class="max-h-64 overflow-y-auto">
-                <div v-if="servantsLoading" class="py-8 text-center">
-                  <div class="animate-spin w-7 h-7 mx-auto border-2 border-navy/20 border-t-navy rounded-full"></div>
-                </div>
-                <div v-else-if="availableServants.length === 0" class="py-8 text-center text-navy/60 text-sm">
+                <div v-if="servantsLoading" class="py-8 text-center"><div class="grp-spin"></div></div>
+                <div v-else-if="availableServants.length === 0" class="py-8 text-center grp-muted text-sm">
                   كل الخدام النشطين متواجدين في المجموعة
                 </div>
-                <ul v-else class="divide-y divide-border">
+                <ul v-else class="grp-divide">
                   <li v-for="s in filteredAvailableServants" :key="s.id">
-                    <button
-                      @click="addServant(s.id)"
-                      class="w-full text-right px-5 py-3 hover:bg-page/50 transition-colors flex items-center gap-3"
-                    >
-                      <div class="w-8 h-8 rounded-lg bg-navy/5 text-navy/70 text-xs font-bold flex items-center justify-center">
-                        {{ s.name.charAt(0) }}
-                      </div>
-                      <div class="text-right flex-1">
-                        <p class="text-sm font-medium text-navy">{{ s.name }}</p>
-                        <p class="text-xs text-navy/50">{{ s.email }}</p>
-                      </div>
+                    <button @click="addServant(s.id)" class="w-full text-start px-5 py-3 grp-row flex items-center gap-3">
+                      <span class="grp-avatar t-lapis !w-9 !h-9 text-sm">{{ s.name.charAt(0) }}</span>
+                      <span class="flex-1 min-w-0">
+                        <span class="block text-sm font-extrabold truncate">{{ s.name }}</span>
+                        <span class="grp-muted block text-xs truncate">{{ s.email }}</span>
+                      </span>
                     </button>
                   </li>
                 </ul>
@@ -361,162 +284,114 @@
           </div>
         </transition>
 
-        <!-- ============ Add members sheet ============ -->
+        <!-- نافذة إضافة أعضاء -->
         <transition name="fade">
-          <div
-            v-if="showAdd"
-            class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 sm:p-4"
-            @click.self="closeAdd"
-          >
-            <div
-              class="flex flex-col w-full sm:max-w-2xl max-h-[92vh] rounded-t-2xl sm:rounded-2xl bg-card border border-border shadow-xl"
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="add-title"
-            >
-              <!-- Sheet header -->
+          <div v-if="showAdd" class="grp-overlay" @click.self="closeAdd">
+            <div class="grp-sheet !max-w-2xl" role="dialog" aria-modal="true" aria-labelledby="add-title">
               <div class="flex items-start justify-between gap-3 px-5 pt-5 pb-3">
                 <div class="min-w-0">
-                  <h3 id="add-title" class="text-lg font-semibold text-navy">إضافة أعضاء لـ «{{ group.name }}»</h3>
-                  <p class="text-xs text-navy/50 mt-0.5">
+                  <h3 id="add-title" class="text-lg font-extrabold">إضافة أعضاء لـ «{{ group.name }}»</h3>
+                  <p class="grp-muted text-xs mt-0.5">
                     المخدومين اللي مش في أي مجموعة
                     <span v-if="!addLoading && !addLoadError">({{ candidates.length }})</span>
                   </p>
                 </div>
-                <button
-                  type="button"
-                  @click="closeAdd"
-                  class="shrink-0 w-9 h-9 rounded-full text-navy/60 hover:bg-page hover:text-navy flex items-center justify-center transition-colors"
-                  aria-label="إغلاق"
-                >
-                  <Icon name="x" class="w-5 h-5" />
-                </button>
+                <button type="button" @click="closeAdd" class="grp-x" aria-label="إغلاق"><Icon name="x" class="w-5 h-5" /></button>
               </div>
 
-              <!-- Filters -->
-              <div v-if="!addLoading && !addLoadError && candidates.length > 0" class="px-5 pb-3 space-y-3 border-b border-border">
+              <div v-if="!addLoading && !addLoadError && candidates.length > 0" class="px-5 pb-3 space-y-3 grp-bottom-line">
                 <div class="relative">
-                  <Icon name="search" class="w-4 h-4 text-navy/40 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input v-model="addSearch" type="search" placeholder="ابحث بالاسم..." class="input !pr-9 w-full" />
+                  <Icon name="search" class="grp-muted w-4 h-4 absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input v-model="addSearch" type="search" placeholder="ابحث بالاسم..." class="grp-input grp-input-search" />
                 </div>
 
                 <div v-if="townOptions.length > 2" class="flex items-center gap-2">
-                  <span class="text-xs text-navy/50 shrink-0 w-12">البلد</span>
+                  <span class="grp-muted text-xs shrink-0 w-12 font-semibold">البلد</span>
                   <div class="flex gap-1.5 overflow-x-auto pb-1">
                     <button
                       v-for="t in townOptions"
                       :key="t.value"
                       type="button"
                       @click="townFilter = t.value"
-                      class="filter-chip"
-                      :class="townFilter === t.value ? 'bg-navy text-white' : 'bg-page text-navy hover:bg-navy/10'"
+                      class="grp-fchip"
+                      :class="{ on: townFilter === t.value }"
                       :aria-pressed="townFilter === t.value"
-                    >
-                      {{ t.label }} <span class="opacity-60">{{ t.count }}</span>
-                    </button>
+                    >{{ t.label }} <span class="opacity-60">{{ t.count }}</span></button>
                   </div>
                 </div>
 
                 <div v-if="gradeOptions.length > 2" class="flex items-center gap-2">
-                  <span class="text-xs text-navy/50 shrink-0 w-12">المرحلة</span>
+                  <span class="grp-muted text-xs shrink-0 w-12 font-semibold">المرحلة</span>
                   <div class="flex gap-1.5 overflow-x-auto pb-1">
                     <button
                       v-for="g in gradeOptions"
                       :key="g.value"
                       type="button"
                       @click="gradeFilter = g.value"
-                      class="filter-chip"
-                      :class="gradeFilter === g.value ? 'bg-navy text-white' : 'bg-page text-navy hover:bg-navy/10'"
+                      class="grp-fchip"
+                      :class="{ on: gradeFilter === g.value }"
                       :aria-pressed="gradeFilter === g.value"
-                    >
-                      {{ g.label }} <span class="opacity-60">{{ g.count }}</span>
-                    </button>
+                    >{{ g.label }} <span class="opacity-60">{{ g.count }}</span></button>
                   </div>
                 </div>
               </div>
 
-              <!-- Body -->
               <div class="flex-1 overflow-y-auto min-h-[12rem]">
                 <div v-if="addLoading" class="py-16 text-center">
-                  <div class="animate-spin w-7 h-7 mx-auto border-2 border-navy/20 border-t-navy rounded-full"></div>
-                  <p class="mt-3 text-sm text-navy/60">جارٍ تحميل المخدومين...</p>
+                  <div class="grp-spin"></div>
+                  <p class="mt-3 text-sm grp-muted">جارٍ تحميل المخدومين...</p>
                 </div>
 
                 <div v-else-if="addLoadError" class="py-14 px-5 text-center">
-                  <p class="text-danger text-sm mb-3">{{ addLoadError }}</p>
-                  <button @click="loadCandidates" class="rounded-lg bg-brand px-4 py-2 text-sm text-white hover:opacity-90">إعادة المحاولة</button>
+                  <p class="text-sm mb-3 grp-bad">{{ addLoadError }}</p>
+                  <button @click="loadCandidates" class="grp-btn-solid">إعادة المحاولة</button>
                 </div>
 
                 <div v-else-if="candidates.length === 0" class="py-14 px-5 text-center">
                   <p class="text-3xl mb-2">🎉</p>
-                  <p class="text-sm text-navy/70">كل المخدومين متوزعين على مجموعات</p>
+                  <p class="text-sm grp-muted">كل المخدومين متوزعين على مجموعات</p>
                 </div>
 
                 <div v-else-if="filteredCandidates.length === 0" class="py-14 px-5 text-center">
-                  <p class="text-sm text-navy/60">مفيش نتايج مطابقة</p>
-                  <button @click="resetAddFilters" class="mt-2 text-sm text-brand hover:underline">مسح الفلاتر</button>
+                  <p class="text-sm grp-muted">مفيش نتايج مطابقة</p>
+                  <button @click="resetAddFilters" class="mt-2 text-sm font-extrabold grp-link">مسح الفلاتر</button>
                 </div>
 
                 <template v-else>
-                  <label class="flex items-center gap-3 px-5 py-2.5 bg-page/60 border-b border-border text-sm text-navy cursor-pointer sticky top-0 z-10">
-                    <input
-                      type="checkbox"
-                      class="w-4 h-4 accent-brand shrink-0"
-                      :checked="allVisibleSelected"
-                      @change="toggleAllVisible"
-                    />
+                  <label class="grp-selectall">
+                    <input type="checkbox" class="grp-check" :checked="allVisibleSelected" @change="toggleAllVisible" />
                     <span>تحديد الكل الظاهرين ({{ filteredCandidates.length }})</span>
                   </label>
 
-                  <ul class="divide-y divide-border">
+                  <ul class="grp-divide">
                     <li v-for="m in filteredCandidates" :key="m.id">
-                      <label
-                        class="flex items-center gap-3 px-5 py-2.5 cursor-pointer hover:bg-page/60 transition-colors"
-                        :class="selected.has(m.id) ? 'bg-brand/5' : ''"
-                      >
-                        <input
-                          type="checkbox"
-                          class="w-4 h-4 accent-brand shrink-0"
-                          :checked="selected.has(m.id)"
-                          @change="toggleSelect(m.id)"
-                        />
-                        <div class="w-8 h-8 rounded-lg bg-navy/5 text-navy/70 text-xs font-bold flex items-center justify-center shrink-0">
-                          {{ (m.full_name || '?').charAt(0) }}
-                        </div>
-                        <div class="min-w-0 flex-1">
-                          <p class="text-sm font-medium text-navy truncate">{{ m.full_name }}</p>
-                          <p class="text-xs text-navy/50 truncate flex items-center gap-2">
-                            <span class="inline-flex items-center gap-1">
-                              <Icon name="book" class="w-3 h-3" />{{ m.grade || '—' }}
-                            </span>
-                            <span v-if="m.address" class="inline-flex items-center gap-1">
-                              <Icon name="pin" class="w-3 h-3" />{{ m.address }}
-                            </span>
-                          </p>
-                        </div>
+                      <label class="grp-pick" :class="{ on: selected.has(m.id) }">
+                        <input type="checkbox" class="grp-check" :checked="selected.has(m.id)" @change="toggleSelect(m.id)" />
+                        <span class="grp-avatar t-lapis !w-9 !h-9 text-sm">{{ (m.full_name || '?').charAt(0) }}</span>
+                        <span class="min-w-0 flex-1">
+                          <span class="block text-sm font-extrabold truncate">{{ m.full_name }}</span>
+                          <span class="grp-muted text-xs truncate flex items-center gap-3 mt-0.5">
+                            <span class="inline-flex items-center gap-1"><Icon name="book" class="w-3 h-3" />{{ m.grade || '—' }}</span>
+                            <span v-if="m.address" class="inline-flex items-center gap-1"><Icon name="pin" class="w-3 h-3" />{{ m.address }}</span>
+                          </span>
+                        </span>
                       </label>
                     </li>
                   </ul>
                 </template>
               </div>
 
-              <!-- Footer -->
-              <div class="px-5 py-4 border-t border-border">
-                <p v-if="addError" class="text-sm text-danger mb-3" role="alert">{{ addError }}</p>
+              <div class="px-5 py-4 grp-top-line">
+                <p v-if="addError" class="text-sm mb-3 grp-bad" role="alert">{{ addError }}</p>
                 <div class="flex items-center justify-between gap-3">
                   <div class="text-sm min-w-0">
                     <template v-if="selected.size">
-                      اخترت <b class="text-navy">{{ selected.size }}</b>
-                      <button type="button" @click="selected.clear()" class="text-brand hover:underline mr-2">إلغاء التحديد</button>
+                      اخترت <b>{{ selected.size }}</b>
+                      <button type="button" @click="selected.clear()" class="grp-link font-extrabold me-2 ms-2">إلغاء التحديد</button>
                     </template>
-                    <span v-else class="text-navy/50">اختار مخدومين للإضافة</span>
+                    <span v-else class="grp-muted">اختار مخدومين للإضافة</span>
                   </div>
-                  <button
-                    type="button"
-                    @click="addSelected"
-                    :disabled="adding || selected.size === 0"
-                    class="shrink-0 px-5 py-2.5 rounded-lg bg-brand text-white text-sm font-medium hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity"
-                  >
+                  <button type="button" @click="addSelected" :disabled="adding || selected.size === 0" class="grp-btn-solid shrink-0 disabled:opacity-50 disabled:cursor-not-allowed">
                     {{ adding ? 'جارٍ الإضافة...' : selected.size ? `إضافة (${selected.size}) للمجموعة` : 'إضافة للمجموعة' }}
                   </button>
                 </div>
@@ -525,103 +400,45 @@
           </div>
         </transition>
 
-        <!-- ============ Nominate Leader Modal ============ -->
+        <!-- نافذة ترشيح ليدر -->
         <transition name="fade">
-          <div
-            v-if="showNominateLeader"
-            class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 sm:p-4"
-            @click.self="closeNominateLeader"
-          >
-            <div
-              class="flex flex-col w-full sm:max-w-md max-h-[92vh] rounded-t-2xl sm:rounded-2xl bg-card border border-border shadow-xl"
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="nominate-title"
-            >
-              <!-- Sheet header -->
+          <div v-if="showNominateLeader" class="grp-overlay" @click.self="closeNominateLeader">
+            <div class="grp-sheet !max-w-md" role="dialog" aria-modal="true" aria-labelledby="nominate-title">
               <div class="flex items-start justify-between gap-3 px-5 pt-5 pb-3">
                 <div class="min-w-0">
-                  <h3 id="nominate-title" class="text-lg font-semibold text-navy">ترشيح ليدر لـ «{{ group.name }}»</h3>
-                  <p class="text-xs text-navy/50 mt-0.5">
-                    اختر عضو من المجموعة لترشيحه كقائد
-                  </p>
+                  <h3 id="nominate-title" class="text-lg font-extrabold">ترشيح ليدر لـ «{{ group.name }}»</h3>
+                  <p class="grp-muted text-xs mt-0.5">اختر عضو من المجموعة لترشيحه كقائد</p>
                 </div>
-                <button
-                  type="button"
-                  @click="closeNominateLeader"
-                  class="shrink-0 w-9 h-9 rounded-full text-navy/60 hover:bg-page hover:text-navy flex items-center justify-center transition-colors"
-                  aria-label="إغلاق"
-                >
-                  <Icon name="x" class="w-5 h-5" />
-                </button>
+                <button type="button" @click="closeNominateLeader" class="grp-x" aria-label="إغلاق"><Icon name="x" class="w-5 h-5" /></button>
               </div>
 
-              <!-- Body -->
-              <div class="flex-1 overflow-y-auto min-h-[12rem] px-5 pb-4">
+              <div class="flex-1 overflow-y-auto min-h-[12rem] pb-2">
                 <div v-if="eligibleForLeader.length === 0" class="py-14 px-5 text-center">
-                  <p class="text-sm text-navy/60">مفيش أعضاء مؤهلين للترشيح في المجموعة</p>
+                  <p class="text-sm grp-muted">مفيش أعضاء مؤهلين للترشيح في المجموعة</p>
                 </div>
 
-                <template v-else>
-                  <label class="flex items-center gap-3 px-5 py-2.5 bg-page/60 border-b border-border text-sm text-navy cursor-pointer sticky top-0 z-10">
-                    <input
-                      type="checkbox"
-                      class="w-4 h-4 accent-brand shrink-0"
-                      :checked="false"
-                    />
-                    <span>اختر عضو</span>
-                  </label>
-
-                  <ul class="divide-y divide-border">
-                    <li v-for="m in eligibleForLeader" :key="m.id">
-                      <label
-                        class="flex items-center gap-3 px-5 py-2.5 cursor-pointer hover:bg-page/60 transition-colors"
-                        :class="selectedLeaderId == m.id ? 'bg-brand/5' : ''"
-                      >
-                        <input
-                          type="radio"
-                          class="w-4 h-4 accent-brand shrink-0"
-                          :checked="selectedLeaderId == m.id"
-                          @change="selectedLeaderId = String(m.id)"
-                        />
-                        <div class="w-8 h-8 rounded-lg bg-navy/5 text-navy/70 text-xs font-bold flex items-center justify-center shrink-0">
-                          {{ (m.full_name || '?').charAt(0) }}
-                        </div>
-                        <div class="min-w-0 flex-1">
-                          <p class="text-sm font-medium text-navy truncate">{{ m.full_name }}</p>
-                          <p class="text-xs text-navy/50 truncate flex items-center gap-2">
-                            <span class="inline-flex items-center gap-1">
-                              <Icon name="book" class="w-3 h-3" />{{ m.grade || '—' }}
-                            </span>
-                            <span v-if="m.address" class="inline-flex items-center gap-1">
-                              <Icon name="pin" class="w-3 h-3" />{{ m.address }}
-                            </span>
-                          </p>
-                        </div>
-                      </label>
-                    </li>
-                  </ul>
-                </template>
+                <ul v-else class="grp-divide">
+                  <li v-for="m in eligibleForLeader" :key="m.id">
+                    <label class="grp-pick" :class="{ on: selectedLeaderId == m.id }">
+                      <input type="radio" class="grp-check" :checked="selectedLeaderId == m.id" @change="selectedLeaderId = String(m.id)" />
+                      <span class="grp-avatar t-lapis !w-9 !h-9 text-sm">{{ (m.full_name || '?').charAt(0) }}</span>
+                      <span class="min-w-0 flex-1">
+                        <span class="block text-sm font-extrabold truncate">{{ m.full_name }}</span>
+                        <span class="grp-muted text-xs truncate flex items-center gap-3 mt-0.5">
+                          <span class="inline-flex items-center gap-1"><Icon name="book" class="w-3 h-3" />{{ m.grade || '—' }}</span>
+                          <span v-if="m.address" class="inline-flex items-center gap-1"><Icon name="pin" class="w-3 h-3" />{{ m.address }}</span>
+                        </span>
+                      </span>
+                    </label>
+                  </li>
+                </ul>
               </div>
 
-              <!-- Footer -->
-              <div class="px-5 py-4 border-t border-border">
-                <p v-if="nominateError" class="text-sm text-danger mb-3" role="alert">{{ nominateError }}</p>
-                <div class="flex items-center justify-end gap-3">
-                  <button
-                    type="button"
-                    @click="closeNominateLeader"
-                    :disabled="nominateLoading"
-                    class="px-4 py-2 rounded-lg border border-border text-navy hover:bg-page transition-colors disabled:opacity-50"
-                  >
-                    إلغاء
-                  </button>
-                  <button
-                    type="button"
-                    @click="submitNominateLeader"
-                    :disabled="nominateLoading || !selectedLeaderId"
-                    class="shrink-0 px-5 py-2.5 rounded-lg bg-brand text-white text-sm font-medium hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity"
-                  >
+              <div class="px-5 py-4 grp-top-line">
+                <p v-if="nominateError" class="text-sm mb-3 grp-bad" role="alert">{{ nominateError }}</p>
+                <div class="flex items-center justify-end gap-2">
+                  <button type="button" @click="closeNominateLeader" :disabled="nominateLoading" class="grp-btn-line disabled:opacity-50">إلغاء</button>
+                  <button type="button" @click="submitNominateLeader" :disabled="nominateLoading || !selectedLeaderId" class="grp-btn-solid disabled:opacity-50 disabled:cursor-not-allowed">
                     {{ nominateLoading ? 'جارٍ الترشيح...' : 'ترشيح' }}
                   </button>
                 </div>
@@ -640,12 +457,8 @@ import { ref, reactive, computed, watch, onMounted, onBeforeUnmount, h } from 'v
 import { useRoute, useRouter } from 'vue-router'
 import api from '../api/client'
 import { useCalculations } from '../composables/useCalculations'
-import { calculateGroupScore as calculateGroupScoreUtil, getGroupChallengeDetails } from '../utils/groupScore'
-import {
-  ATTENDANCE_WINDOW_MEETINGS,
-  RISK_LEVELS,
-} from '../constants/app'
-import PageHeader from '../components/PageHeader.vue'
+import { calculateGroupScore as calculateGroupScoreUtil } from '../utils/groupScore'
+import { ATTENDANCE_WINDOW_MEETINGS, RISK_LEVELS } from '../constants/app'
 
 /* ---------- Icons ---------- */
 const ICONS = {
@@ -668,23 +481,14 @@ const Icon = {
   props: { name: String },
   setup(props) {
     return () =>
-      h(
-        'svg',
-        {
-          viewBox: '0 0 24 24',
-          fill: 'none',
-          stroke: 'currentColor',
-          'stroke-width': 1.8,
-          'stroke-linecap': 'round',
-          'stroke-linejoin': 'round',
-          'aria-hidden': 'true',
-          class: 'shrink-0',
-        },
-        [h('path', { d: ICONS[props.name] || '' })],
-      )
+      h('svg', {
+        viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8,
+        'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true', class: 'shrink-0',
+      }, [h('path', { d: ICONS[props.name] || '' })])
   },
 }
 
+// بطاقة إحصائية
 const Stat = {
   props: {
     label: String,
@@ -693,18 +497,12 @@ const Stat = {
     hint: { type: String, default: '' },
   },
   setup(props) {
-    const toneClass = {
-      default: 'text-navy',
-      ok: 'text-success',
-      danger: 'text-danger',
-      gold: 'text-gold',
-      muted: 'text-navy/40',
-    }
+    const toneClass = { default: 't-lapis', ok: 't-aqua', danger: 't-coral', gold: 't-saffron', muted: 't-muted' }
     return () =>
-      h('div', { class: 'bg-card px-4 py-3.5' }, [
-        h('p', { class: 'text-xs text-navy/50 mb-1' }, props.label),
-        h('p', { class: ['text-2xl font-bold tabular-nums', toneClass[props.tone] || toneClass.default] }, String(props.value)),
-        props.hint ? h('p', { class: 'text-[11px] text-navy/40 mt-1 leading-snug' }, props.hint) : null,
+      h('div', { class: ['grp-stat', toneClass[props.tone] || 't-lapis'] }, [
+        h('p', { class: 'grp-muted text-xs font-semibold mb-2' }, props.label),
+        h('p', { class: 'grp-num text-3xl font-extrabold tabular-nums leading-none' }, String(props.value)),
+        props.hint ? h('p', { class: 'grp-muted text-[11px] mt-2 leading-snug' }, props.hint) : null,
       ])
   },
 }
@@ -747,17 +545,14 @@ const sortOptions = [
   { value: 'attendance', label: 'الأقل حضوراً' },
 ]
 
-// Check if current user is the responsible servant (servant or co_servant or added servant) for this group
+// هل المستخدم هو الخادم المسؤول أو المساعد
 const isResponsibleServant = computed(() => {
   if (!group.value || !user.id) return false
-  // Check direct roles
   if (group.value.servant_id === user.id || group.value.co_servant_id === user.id) return true
-  // Check if user is in group_servants (from group.full response - group.group_servants would need to be added)
-  // For now we rely on backend allowing access; frontend visibility follows the same logic
   return false
 })
 
-// Eligible members for leader nomination (members of this group without a leader role)
+// الأعضاء المؤهلين للترشيح كليدر
 const eligibleForLeader = computed(() => {
   return members.value.filter((m) => m.id !== group.value?.leader_id)
 })
@@ -769,7 +564,7 @@ function showSuccess(text) {
   successTimer = setTimeout(() => (successMessage.value = ''), 3000)
 }
 
-/* ---------- Унифицированные вычисления ---------- */
+/* ---------- الحسابات الموحدة ---------- */
 const {
   attendanceRate,
   memberRows,
@@ -783,10 +578,8 @@ const {
   FOLLOWUP_THRESHOLD_DAYS: FOLLOWUP_THRESHOLD_DAYS_CALC,
 } = useCalculations(members, attendanceData, followupsMap)
 
-// Alias для совместимости с шаблоном
 const consecutiveAbsent = consecutiveAbsentList
 
-// avgRisk computed from memberRows
 const avgRisk = computed(() => {
   if (!memberRows.value.length) return 0
   return Math.round(memberRows.value.reduce((s, r) => s + (r.riskScore || 0), 0) / memberRows.value.length)
@@ -795,19 +588,14 @@ const avgRisk = computed(() => {
 /* ---------- Score ---------- */
 const scoreData = computed(() => {
   if (!group.value) return { total: 0, breakdown: [] }
-  return calculateGroupScoreUtil(
-    group.value,
-    members.value,
-    groupChallenges.value,
-    challenges.value,
-  )
+  return calculateGroupScoreUtil(group.value, members.value, groupChallenges.value, challenges.value)
 })
 
-/* ---------- Styling helpers (using constants) ---------- */
-function scoreLevelClass(score) {
-  if (score >= 80) return 'text-success'
-  if (score >= 40) return 'text-gold'
-  return 'text-danger'
+/* ---------- Styling helpers (tones) ---------- */
+function scoreTone(score) {
+  if (score >= 80) return 'aqua'
+  if (score >= 40) return 'saffron'
+  return 'coral'
 }
 function scoreLevelLabel(score) {
   if (score >= 80) return 'ممتاز'
@@ -815,16 +603,16 @@ function scoreLevelLabel(score) {
   if (score >= 40) return 'متوسط'
   return 'ضعيف'
 }
-function rateChip(rate) {
-  if (rate === null) return 'bg-navy/5 text-navy/40'
-  if (rate >= 70) return 'bg-success/10 text-success'
-  if (rate >= 50) return 'bg-gold/15 text-gold'
-  return 'bg-danger/10 text-danger'
+function rateTone(rate) {
+  if (rate === null) return 't-muted'
+  if (rate >= 70) return 't-aqua'
+  if (rate >= 50) return 't-saffron'
+  return 't-coral'
 }
-function riskText(score) {
-  if (score >= RISK_LEVELS.high.min) return 'text-danger'
-  if (score >= RISK_LEVELS.medium.min) return 'text-gold'
-  return 'text-success'
+function riskTone(score) {
+  if (score >= RISK_LEVELS.high.min) return 't-coral'
+  if (score >= RISK_LEVELS.medium.min) return 't-saffron'
+  return 't-aqua'
 }
 
 function goBack() {
@@ -853,7 +641,6 @@ async function submitNominateLeader() {
   nominateError.value = ''
 
   try {
-    // POST /groups/:id/nominate-leader
     await api.post(`/groups/${group.value.id}/nominate-leader`, {
       member_id: Number(selectedLeaderId.value),
     })
@@ -884,7 +671,7 @@ async function loadData(silent = false) {
     groupChallenges.value = data.groupChallenges
   } catch (e) {
     console.error(e)
-    if (silent) return // نسيب البيانات الحالية زي ما هي
+    if (silent) return
     group.value = null
     notFound.value = e.response?.status === 404
     loadError.value = e.response?.data?.message || 'تأكد من الاتصال بالإنترنت وحاول تاني'
@@ -1034,10 +821,10 @@ async function loadAvailableServants() {
   servantsError.value = ''
   try {
     const { data } = await api.get('/users', {
-      params: { role: 'servant', status: 'active', limit: 200 }
+      params: { role: 'servant', status: 'active', limit: 200 },
     })
-    const assignedIds = new Set(groupServants.value.map(s => s.servant_id))
-    availableServants.value = data.filter(s => !assignedIds.has(s.id))
+    const assignedIds = new Set(groupServants.value.map((s) => s.servant_id))
+    availableServants.value = data.filter((s) => !assignedIds.has(s.id))
   } catch (e) {
     console.error(e)
     servantsError.value = e.response?.data?.message || 'فشل التحميل'
@@ -1072,8 +859,8 @@ async function removeServant(servantId) {
 
 const filteredAvailableServants = computed(() => {
   const q = servantSearch.value.toLowerCase()
-  return availableServants.value.filter(s =>
-    s.name.toLowerCase().includes(q) || s.email.toLowerCase().includes(q)
+  return availableServants.value.filter(
+    (s) => s.name.toLowerCase().includes(q) || s.email.toLowerCase().includes(q),
   )
 })
 
@@ -1105,32 +892,101 @@ onBeforeUnmount(() => {
 })
 </script>
 
-<style scoped>
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.25s ease;
+<style>
+/* نفس هوية الداشبورد: حبر + لازورد + زعفران + أكوا + مرجاني */
+.grp {
+  --hero: 11 27 58; --lapis: 47 91 255; --aqua: 14 165 146; --saffron: 232 163 23; --coral: 226 85 88;
+  --page: 243 246 252; --card: 255 255 255; --line: 228 233 243; --text: 14 27 51; --muted: 99 112 140;
+  background: rgb(var(--page)); color: rgb(var(--text));
 }
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
+:is(.dark, [data-theme='dark']) .grp {
+  --hero: 20 36 84; --lapis: 125 154 255; --aqua: 45 212 191; --saffron: 251 191 36; --coral: 255 120 120;
+  --page: 8 14 30; --card: 15 25 50; --line: 33 47 84; --text: 232 238 251; --muted: 142 158 192;
 }
+.grp .t-lapis { --tone: var(--lapis); }
+.grp .t-aqua { --tone: var(--aqua); }
+.grp .t-saffron { --tone: var(--saffron); }
+.grp .t-coral { --tone: var(--coral); }
+.grp .t-muted { --tone: var(--muted); }
+.grp .grp-muted { color: rgb(var(--muted)); }
+.grp .grp-num { color: rgb(var(--tone)); }
+.grp .grp-bad { color: rgb(var(--coral)); }
+.grp .grp-link { color: rgb(var(--lapis)); }
+.grp .grp-link:hover { text-decoration: underline; }
 
-.chip {
-  display: inline-block;
-  font-size: 11px;
-  line-height: 1.6;
-  padding: 0 0.5rem;
-  border-radius: 9999px;
-  white-space: nowrap;
-}
+.grp .grp-card { background: rgb(var(--card)); border: 1px solid rgb(var(--line)); border-radius: 1.75rem; }
+.grp .grp-skel { background: rgb(var(--line) / 0.6); border-radius: 1.75rem; }
+.grp .grp-divide > * + * { border-top: 1px solid rgb(var(--line)); }
+.grp .grp-bottom-line { border-bottom: 1px solid rgb(var(--line)); }
+.grp .grp-top-line { border-top: 1px solid rgb(var(--line)); }
+.grp .grp-row { transition: background-color 0.15s; }
+.grp .grp-row:hover { background: rgb(var(--page) / 0.7); }
+.grp .grp-dot { width: 6px; height: 6px; border-radius: 99px; background: currentColor; display: inline-block; }
+.grp .grp-count { display: inline-block; min-width: 1.6rem; text-align: center; padding: 0.05rem 0.55rem; border-radius: 99px; font-size: 0.75rem; font-weight: 800; background: rgb(var(--line)); color: rgb(var(--muted)); }
 
-.filter-chip {
-  flex-shrink: 0;
-  font-size: 12px;
-  line-height: 1.6;
-  padding: 0.25rem 0.75rem;
-  border-radius: 9999px;
-  white-space: nowrap;
-  transition: background-color 0.15s ease;
+/* الهيرو */
+.grp .grp-hero {
+  position: relative; overflow: hidden; border-radius: 2rem; color: #fff;
+  background:
+    radial-gradient(55% 90% at 100% 0%, rgb(47 91 255 / 0.5), transparent 62%),
+    radial-gradient(50% 80% at 0% 100%, rgb(20 184 166 / 0.32), transparent 62%),
+    rgb(var(--hero));
 }
+.grp .grp-pill { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.35rem 0.9rem; border-radius: 99px; font-size: 0.75rem; font-weight: 700; background: rgb(255 255 255 / 0.12); border: 1px solid rgb(255 255 255 / 0.18); color: #fff; }
+
+/* الأزرار */
+.grp .grp-btn-gold, .grp .grp-btn-glass, .grp .grp-btn-solid, .grp .grp-btn-line { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 1rem; font-size: 0.85rem; font-weight: 800; padding: 0.7rem 1.3rem; transition: transform 0.15s, background-color 0.15s, border-color 0.15s; }
+.grp .grp-btn-gold { background: rgb(var(--saffron)); color: #231703; box-shadow: 0 10px 24px -10px rgb(245 176 36 / 0.7); }
+.grp .grp-btn-gold:hover { transform: translateY(-2px); }
+.grp .grp-btn-glass { background: rgb(255 255 255 / 0.12); border: 1px solid rgb(255 255 255 / 0.25); color: #fff; }
+.grp .grp-btn-glass:hover { background: rgb(255 255 255 / 0.22); }
+.grp .grp-btn-solid { background: rgb(var(--hero)); color: #fff; }
+.grp .grp-btn-solid:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 10px 22px -12px rgb(var(--hero) / 0.8); }
+.grp .grp-btn-line { border: 1px solid rgb(var(--line)); color: rgb(var(--muted)); background: rgb(var(--card)); }
+.grp .grp-btn-line:hover { color: rgb(var(--lapis)); border-color: rgb(var(--lapis) / 0.6); }
+.grp .grp-act { padding: 0.35rem 0.85rem; border-radius: 0.75rem; font-size: 0.75rem; font-weight: 800; background: rgb(var(--tone) / 0.12); color: rgb(var(--tone)); transition: all 0.15s; }
+.grp .grp-act:hover { background: rgb(var(--tone)); color: #fff; }
+.grp .grp-x { width: 2.25rem; height: 2.25rem; border-radius: 99px; display: grid; place-items: center; flex-shrink: 0; color: rgb(var(--muted)); transition: all 0.15s; }
+.grp .grp-x:hover { background: rgb(var(--page)); color: rgb(var(--text)); }
+
+/* عناصر مشتركة */
+.grp .grp-chip { width: 2.75rem; height: 2.75rem; border-radius: 0.9rem; display: grid; place-items: center; flex-shrink: 0; background: rgb(var(--tone) / 0.14); color: rgb(var(--tone)); }
+.grp .grp-avatar { width: 2.75rem; height: 2.75rem; border-radius: 1rem; display: grid; place-items: center; flex-shrink: 0; font-weight: 800; background: rgb(var(--tone) / 0.14); color: rgb(var(--tone)); }
+.grp .grp-pill-soft { display: inline-flex; align-items: center; padding: 0.15rem 0.65rem; border-radius: 99px; font-size: 0.7rem; font-weight: 800; background: rgb(var(--tone) / 0.13); color: rgb(var(--tone)); white-space: nowrap; }
+.grp .grp-stat { position: relative; overflow: hidden; background: rgb(var(--card)); border: 1px solid rgb(var(--line)); border-radius: 1.5rem; padding: 1.1rem 1.2rem; }
+.grp .grp-stat::before { content: ''; position: absolute; inset-inline: 0; top: 0; height: 3px; background: rgb(var(--tone)); }
+.grp .grp-risk { min-width: 3rem; padding: 0.5rem 0.4rem; border-radius: 1rem; background: rgb(var(--tone) / 0.1); }
+.grp .grp-toast { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1.25rem; border-radius: 1rem; padding: 0.75rem 1rem; font-size: 0.875rem; font-weight: 700; background: rgb(var(--aqua) / 0.13); border: 1px solid rgb(var(--aqua) / 0.4); color: rgb(var(--aqua)); }
+
+/* تبويبات الترتيب */
+.grp .grp-tabs { display: inline-flex; padding: 3px; border-radius: 0.95rem; background: rgb(var(--page)); border: 1px solid rgb(var(--line)); }
+.grp .grp-tab { padding: 0.4rem 0.85rem; border-radius: 0.7rem; font-size: 0.75rem; font-weight: 800; color: rgb(var(--muted)); transition: all 0.15s; }
+.grp .grp-tab.on { background: rgb(var(--hero)); color: #fff; }
+
+/* الحقول */
+.grp .grp-input { width: 100%; border-radius: 1rem; border: 1px solid rgb(var(--line)); background: rgb(var(--card)); color: rgb(var(--text)); padding: 0.7rem 0.95rem; font-size: 0.875rem; transition: border-color 0.15s, box-shadow 0.15s; }
+.grp .grp-input-search { padding-inline-start: 2.6rem; }
+.grp .grp-input::placeholder { color: rgb(var(--muted)); }
+.grp .grp-input:focus { outline: none; border-color: rgb(var(--lapis)); box-shadow: 0 0 0 3px rgb(var(--lapis) / 0.18); }
+.grp .grp-check { width: 1.05rem; height: 1.05rem; flex-shrink: 0; accent-color: rgb(var(--lapis)); }
+.grp .grp-fchip { flex-shrink: 0; padding: 0.3rem 0.8rem; border-radius: 99px; font-size: 0.75rem; font-weight: 800; white-space: nowrap; background: rgb(var(--page)); border: 1px solid rgb(var(--line)); color: rgb(var(--muted)); transition: all 0.15s; }
+.grp .grp-fchip.on { background: rgb(var(--hero)); border-color: rgb(var(--hero)); color: #fff; }
+.grp .grp-selectall { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 0.75rem; padding: 0.7rem 1.25rem; font-size: 0.85rem; font-weight: 700; cursor: pointer; background: rgb(var(--page)); border-bottom: 1px solid rgb(var(--line)); }
+.grp .grp-pick { display: flex; align-items: center; gap: 0.8rem; padding: 0.65rem 1.25rem; cursor: pointer; transition: background-color 0.15s; }
+.grp .grp-pick:hover { background: rgb(var(--page) / 0.7); }
+.grp .grp-pick.on { background: rgb(var(--lapis) / 0.08); }
+.grp .grp-spin { width: 1.8rem; height: 1.8rem; margin: 0 auto; border-radius: 99px; border: 2px solid rgb(var(--line)); border-top-color: rgb(var(--lapis)); animation: grp-spin 0.8s linear infinite; }
+@keyframes grp-spin { to { transform: rotate(360deg); } }
+
+/* النوافذ */
+.grp .grp-overlay { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-end; justify-content: center; background: rgb(6 12 28 / 0.6); backdrop-filter: blur(6px); }
+@media (min-width: 640px) { .grp .grp-overlay { align-items: center; padding: 1rem; } }
+.grp .grp-sheet { display: flex; flex-direction: column; width: 100%; max-height: 92vh; border-radius: 1.75rem 1.75rem 0 0; background: rgb(var(--card)); border: 1px solid rgb(var(--line)); box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.5); }
+@media (min-width: 640px) { .grp .grp-sheet { border-radius: 1.75rem; } }
+
+.grp .fade-enter-active, .grp .fade-leave-active { transition: opacity 0.25s ease; }
+.grp .fade-enter-from, .grp .fade-leave-to { opacity: 0; }
+
+.grp a:focus-visible, .grp button:focus-visible, .grp input:focus-visible { outline: 2px solid rgb(var(--lapis)); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .grp * { transition: none !important; animation: none !important; } }
 </style>
