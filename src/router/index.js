@@ -63,7 +63,7 @@ const routes = [
   { path: '/servants', name: 'servants', component: ServantsList, meta: { title: 'الخدام' } },
   { path: '/servants/:id', name: 'servant-details', component: ServantDetails, meta: { adminOnly: true, title: 'بروفايل الخادم' } },
   { path: '/servants-approval', name: 'servants-approval', component: ServantsApproval, meta: { adminOnly: true, title: 'طلبات إضافة خدام' } },
-
+{ path: '/members/cards/all', component: () => import('../views/AllCardsDownload.vue') },
   { path: '/challenges', name: 'challenges', component: ChallengesList, meta: { title: 'التحديات' } },
   { path: '/challenges-approval', name: 'challenges-approval', component: ChallengesApproval, meta: { adminOnly: true, title: 'طلبات الاشتراك في التحديات' } },
   { path: '/challenges/:id', name: 'challenge-details', component: ChallengeDetails, meta: { title: 'تفاصيل التحدي' } },
