@@ -591,6 +591,7 @@ const linkGroups = computed(() => {
         { to: '/challenges-approval', label: 'موافقات التحديات', desc: 'طلبات الاشتراك', icon: 'trophy' },
         { to: '/audit-log', label: 'سجل النشاط', desc: 'كل العمليات', icon: 'list' },
         { to: '/settings', label: 'الإعدادات', desc: 'النسخ الاحتياطي والبيانات', icon: 'settings' },
+                { to: '/members/cards/all', label: 'تحميل كل البطاقات', desc: 'ZIP فيه بطاقات كل المخدومين', icon: 'list' },
       ],
     })
   }
