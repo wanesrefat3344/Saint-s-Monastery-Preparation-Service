@@ -1,17 +1,21 @@
 <template>
-  <div class="min-h-screen bg-page" dir="rtl">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-5 sm:pt-8 pb-28 lg:pb-12">
+  <div class="dash min-h-screen" dir="rtl">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-5 sm:pt-7 pb-32 lg:pb-12">
 
       <!-- الشريط العلوي -->
-      <header class="flex items-center justify-between gap-3 mb-6 pe-14 sm:pe-16">
-        <p class="text-sm text-navy/55 truncate">{{ todayLabel }}</p>
-        <div class="flex items-center gap-2 shrink-0">
+      <header class="flex items-center justify-between gap-3 mb-6">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="d-logo" aria-hidden="true">
+            <svg viewBox="0 0 100 100" class="w-5 h-5"><path fill="currentColor" d="M42 4h16v34h34v16H58v42H42V54H8V38h34z" /></svg>
+          </span>
+          <div class="min-w-0">
+            <p class="text-sm font-extrabold leading-tight">خدمة إعدادي</p>
+            <p class="d-muted text-xs truncate">{{ todayLabel }}</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0 pe-12 sm:pe-14">
           <ThemeToggle />
-          <button
-            @click="logout"
-            class="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-navy/60 hover:text-danger hover:bg-danger/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
-            aria-label="تسجيل الخروج"
-          >
+          <button @click="logout" class="d-ghost-btn" aria-label="تسجيل الخروج">
             <Icon name="logout" class="w-4 h-4" />
             <span class="hidden sm:inline">خروج</span>
           </button>
@@ -20,96 +24,83 @@
 
       <!-- التحميل -->
       <div v-if="loading" class="space-y-4 animate-pulse motion-reduce:animate-none">
-        <div class="h-56 rounded-[2rem] bg-navy/5"></div>
-        <div class="h-28 rounded-3xl bg-navy/5"></div>
-        <div class="h-64 rounded-3xl bg-navy/5"></div>
+        <div class="d-skel h-64 !rounded-[2rem]"></div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div v-for="n in 4" :key="n" class="d-skel h-32"></div>
+        </div>
+        <div class="d-skel h-72"></div>
       </div>
 
       <!-- خطأ -->
-      <div v-else-if="error" class="rounded-3xl bg-danger/5 p-10 text-center">
-        <div class="mx-auto mb-4 w-14 h-14 rounded-2xl bg-danger/10 text-danger flex items-center justify-center">
-          <Icon name="alert" class="w-7 h-7" />
-        </div>
-        <p class="text-navy font-bold mb-1">مقدرناش نحمّل البيانات</p>
-        <p class="text-sm text-navy/60 mb-5">اتأكد من الاتصال بالنت وجرّب تاني.</p>
-        <button @click="loadData" class="rounded-xl bg-brand px-6 py-2.5 text-sm font-semibold text-white hover:opacity-90 transition-opacity">
-          إعادة المحاولة
-        </button>
+      <div v-else-if="error" class="d-card p-10 text-center">
+        <span class="d-avatar t-coral mx-auto mb-4 !w-14 !h-14"><Icon name="alert" class="w-7 h-7" /></span>
+        <p class="font-extrabold mb-1">مقدرناش نحمّل البيانات</p>
+        <p class="d-muted text-sm mb-5">اتأكد من الاتصال بالنت وجرّب تاني.</p>
+        <button @click="loadData" class="d-btn-solid">إعادة المحاولة</button>
       </div>
 
       <div v-else>
 
         <!-- تنبيه فشل جزئي -->
-        <div
-          v-if="failedRequests.length"
-          class="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-danger/10 px-4 py-3 text-sm"
-          role="alert"
-        >
-          <span class="text-navy">تعذّر تحميل: {{ failedRequests.join('، ') }}. بعض الأرقام ممكن تكون ناقصة.</span>
-          <button @click="loadData" class="font-semibold text-brand hover:underline">إعادة المحاولة</button>
+        <div v-if="failedRequests.length" class="d-alert mb-5" role="alert">
+          <span>تعذّر تحميل: {{ failedRequests.join('، ') }}. بعض الأرقام ممكن تكون ناقصة.</span>
+          <button @click="loadData" class="font-extrabold underline">إعادة المحاولة</button>
         </div>
 
-        <!-- الهيرو -->
-        <section class="relative overflow-hidden rounded-[2rem] bg-brand text-white mb-5">
-          <div class="absolute inset-0 bg-gradient-to-tr from-black/30 via-transparent to-white/20 pointer-events-none"></div>
-          <!-- صليب باهت -->
-          <svg viewBox="0 0 100 100" class="absolute -start-10 -bottom-16 w-72 h-72 text-white/10 pointer-events-none" aria-hidden="true">
-            <path fill="currentColor" d="M42 4h16v34h34v16H58v42H42V54H8V38h34z" />
-          </svg>
-          <div class="absolute -top-24 -end-16 w-72 h-72 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
+        <!-- الهيرو + صحة الخدمة -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 mb-4">
 
-          <div class="relative flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-8 p-6 sm:p-10">
-            <div class="min-w-0">
-              <span class="inline-flex items-center rounded-full bg-white/15 px-3 py-1 text-xs font-semibold backdrop-blur">{{ greeting }} · {{ roleLabel }}</span>
-              <h1 class="mt-4 text-3xl sm:text-5xl font-extrabold leading-tight truncate">أهلاً {{ user?.name || 'بك' }}</h1>
-              <p class="mt-3 text-white/80 text-[15px] sm:text-base leading-relaxed max-w-md">{{ heroSentence }}</p>
+          <div class="d-hero lg:col-span-8">
+            <svg viewBox="0 0 200 200" class="absolute -start-16 -bottom-20 w-80 h-80 pointer-events-none" aria-hidden="true">
+              <circle cx="100" cy="100" r="96" fill="none" stroke="rgb(255 255 255 / .07)" stroke-width="1.5" />
+              <circle cx="100" cy="100" r="68" fill="none" stroke="rgb(255 255 255 / .07)" stroke-width="1.5" />
+              <path fill="rgb(255 255 255 / .06)" d="M92 52h16v40h40v16h-40v40H92v-40H52V92h40z" />
+            </svg>
 
-              <div class="flex flex-wrap items-center gap-2.5 mt-6">
-                <router-link
-                  to="/attendance"
-                  class="inline-flex items-center gap-2 rounded-2xl bg-white text-brand px-6 py-3 text-sm font-extrabold shadow-lg shadow-black/10 hover:scale-[1.02] transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
-                >
+            <div class="relative p-6 sm:p-9">
+              <span class="d-pill">{{ greeting }} · {{ roleLabel }}</span>
+              <h1 class="mt-5 text-4xl sm:text-6xl font-extrabold leading-[1.15] truncate">أهلاً {{ user?.name || 'بك' }}</h1>
+              <p class="mt-3 text-[15px] sm:text-lg leading-relaxed max-w-lg" style="color: rgb(255 255 255 / .78)">{{ heroSentence }}</p>
+
+              <div class="flex flex-wrap items-center gap-3 mt-7">
+                <router-link to="/attendance" class="d-btn-gold">
                   <Icon name="check" class="w-4 h-4" />
                   تسجيل الحضور
                 </router-link>
-                <router-link
-                  to="/members/new"
-                  class="inline-flex items-center gap-2 rounded-2xl bg-white/15 border border-white/25 text-white px-6 py-3 text-sm font-bold backdrop-blur hover:bg-white/25 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
-                >
+                <router-link to="/members/new" class="d-btn-glass">
                   <Icon name="plus" class="w-4 h-4" />
                   تسجيل مخدوم
                 </router-link>
               </div>
             </div>
+          </div>
 
-            <!-- صحة الخدمة -->
-            <div class="flex items-center gap-4 self-start sm:self-center rounded-3xl bg-white/12 border border-white/20 backdrop-blur px-5 py-4">
-              <div class="relative w-24 h-24 shrink-0">
-                <svg viewBox="0 0 100 100" class="w-full h-full -rotate-90" aria-hidden="true">
-                  <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="9" class="text-white/20" />
-                  <circle
-                    cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"
-                    class="text-white motion-reduce:!transition-none"
-                    :stroke-dasharray="RING_C"
-                    :stroke-dashoffset="ringOffset"
-                    style="transition: stroke-dashoffset 0.9s ease"
-                  />
-                </svg>
-                <span class="absolute inset-0 flex items-center justify-center text-3xl font-extrabold tabular-nums">{{ healthScore }}</span>
-              </div>
-              <div>
-                <p class="text-sm font-bold">صحة الخدمة</p>
-                <p class="text-xs text-white/75 mt-1.5 flex items-center gap-1.5">
-                  <span class="w-2 h-2 rounded-full bg-white" :class="healthColor?.dot"></span>
-                  {{ healthLabel }}
-                </p>
-              </div>
+          <div class="d-card lg:col-span-4 p-6 flex flex-row lg:flex-col items-center justify-center gap-5 text-center">
+            <div class="relative w-36 h-36 sm:w-40 sm:h-40 shrink-0">
+              <svg viewBox="0 0 100 100" class="w-full h-full -rotate-90" aria-hidden="true">
+                <circle cx="50" cy="50" r="42" fill="none" stroke="rgb(var(--line))" stroke-width="8" />
+                <circle
+                  cx="50" cy="50" r="42" fill="none" stroke="rgb(var(--saffron))" stroke-width="8" stroke-linecap="round"
+                  class="motion-reduce:!transition-none"
+                  :stroke-dasharray="RING_C"
+                  :stroke-dashoffset="ringOffset"
+                  style="transition: stroke-dashoffset 0.9s ease"
+                />
+              </svg>
+              <span class="absolute inset-0 flex items-center justify-center text-5xl font-extrabold tabular-nums">{{ healthScore }}</span>
+            </div>
+            <div class="text-start lg:text-center">
+              <p class="font-extrabold text-lg">صحة الخدمة</p>
+              <p class="d-muted text-sm mt-1.5 inline-flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full" style="background: rgb(var(--saffron))" :class="healthColor?.dot"></span>
+                {{ healthLabel }}
+              </p>
             </div>
           </div>
         </section>
 
-        <!-- الإحصائيات (شريط واحد) -->
-        <section class="grid grid-cols-2 lg:grid-cols-4 gap-px rounded-3xl overflow-hidden border border-border bg-border mb-5">
+        <!-- الإحصائيات -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
           <Stat label="إجمالي المخدومين" :value="members.length" icon="users" />
           <Stat label="حضور الأسبوع" :value="`${attendanceRate}%`" icon="chart" :tone="attendanceRate >= 70 ? 'ok' : 'danger'" :progress="Number(attendanceRate) || 0" />
           <Stat label="غايبين 3 مرات" :value="consecutiveAbsentCount" icon="alert" :tone="consecutiveAbsentCount ? 'danger' : 'muted'" />
@@ -117,124 +108,70 @@
         </section>
 
         <!-- الانتباه + أعياد الميلاد -->
-        <section class="grid grid-cols-1 lg:grid-cols-5 gap-5 mb-10">
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 mb-10">
 
-          <!-- محتاج انتباهك -->
-          <div class="lg:col-span-3 rounded-3xl border border-border bg-card overflow-hidden">
+          <div class="d-card lg:col-span-7 overflow-hidden">
             <div class="flex items-center justify-between gap-3 px-5 sm:px-6 pt-5">
-              <h2 class="text-lg font-extrabold text-navy">محتاج انتباهك</h2>
-              <router-link
-                v-if="needsFollowupCount > 0"
-                to="/followups"
-                class="inline-flex items-center gap-1 text-sm font-semibold text-brand hover:underline rounded"
-              >
+              <h2 class="text-xl font-extrabold">محتاج انتباهك</h2>
+              <router-link v-if="needsFollowupCount > 0" to="/followups" class="d-link-text">
                 فتح الافتقاد
                 <Icon name="chevron" class="w-4 h-4" />
               </router-link>
             </div>
 
             <div v-if="alertCount" class="px-5 sm:px-6 mt-4">
-              <div class="inline-flex rounded-2xl bg-page p-1 text-sm" role="tablist" aria-label="أقسام الانتباه">
-                <button
-                  role="tab"
-                  :aria-selected="activeTab === 'absent'"
-                  @click="tab = 'absent'"
-                  class="rounded-xl px-4 py-2 font-semibold transition-colors"
-                  :class="activeTab === 'absent' ? 'bg-brand text-white shadow-sm' : 'text-navy/55 hover:text-navy'"
-                >
-                  غياب متتالي
-                  <span class="ms-1 tabular-nums opacity-90">{{ consecutiveAbsentCount }}</span>
+              <div class="d-tabs" role="tablist" aria-label="أقسام الانتباه">
+                <button role="tab" :aria-selected="activeTab === 'absent'" @click="tab = 'absent'" class="d-tab">
+                  غياب متتالي <span class="ms-1 tabular-nums opacity-80">{{ consecutiveAbsentCount }}</span>
                 </button>
-                <button
-                  role="tab"
-                  :aria-selected="activeTab === 'followup'"
-                  @click="tab = 'followup'"
-                  class="rounded-xl px-4 py-2 font-semibold transition-colors"
-                  :class="activeTab === 'followup' ? 'bg-brand text-white shadow-sm' : 'text-navy/55 hover:text-navy'"
-                >
-                  محتاجين افتقاد
-                  <span class="ms-1 tabular-nums opacity-90">{{ needsFollowupCount }}</span>
+                <button role="tab" :aria-selected="activeTab === 'followup'" @click="tab = 'followup'" class="d-tab">
+                  محتاجين افتقاد <span class="ms-1 tabular-nums opacity-80">{{ needsFollowupCount }}</span>
                 </button>
               </div>
             </div>
 
             <div v-if="!alertCount" class="px-6 py-14 text-center">
-              <div class="mx-auto mb-3 w-14 h-14 rounded-2xl bg-success/10 text-success flex items-center justify-center">
-                <Icon name="check" class="w-7 h-7" />
-              </div>
-              <p class="font-bold text-navy">كله تمام</p>
-              <p class="text-sm text-navy/60 mt-1">مفيش حد محتاج متابعة دلوقتي.</p>
+              <span class="d-avatar t-aqua mx-auto mb-3 !w-14 !h-14"><Icon name="check" class="w-7 h-7" /></span>
+              <p class="font-extrabold">كله تمام</p>
+              <p class="d-muted text-sm mt-1">مفيش حد محتاج متابعة دلوقتي.</p>
             </div>
 
-            <div v-else-if="!visibleList.length" class="px-6 py-10 text-center text-sm text-navy/60">
-              مفيش حد في القايمة دي.
-            </div>
+            <div v-else-if="!visibleList.length" class="d-muted px-6 py-10 text-center text-sm">مفيش حد في القايمة دي.</div>
 
             <ul v-else class="px-3 sm:px-4 pt-3 pb-4">
               <li v-for="m in visibleList" :key="m.id">
-                <div class="flex items-center gap-3 rounded-2xl px-2 sm:px-3 py-3 hover:bg-page transition-colors">
-                  <span
-                    class="w-11 h-11 shrink-0 rounded-2xl flex items-center justify-center text-base font-extrabold"
-                    :class="activeTab === 'absent' ? 'bg-danger/10 text-danger' : 'bg-gold/15 text-gold'"
-                  >{{ nameOf(m).charAt(0) }}</span>
+                <div class="d-row">
+                  <span class="d-avatar" :class="activeTab === 'absent' ? 't-coral' : 't-saffron'">{{ nameOf(m).charAt(0) }}</span>
                   <div class="min-w-0 flex-1">
-                    <p class="text-sm font-bold text-navy truncate">{{ nameOf(m) }}</p>
-                    <p class="text-xs text-navy/55 mt-0.5">{{ metaOf(m) }}</p>
+                    <p class="text-sm font-extrabold truncate">{{ nameOf(m) }}</p>
+                    <p class="d-muted text-xs mt-0.5">{{ metaOf(m) }}</p>
                   </div>
                   <div class="flex items-center gap-1.5 shrink-0">
-                    <a
-                      v-if="phoneOf(m)"
-                      :href="`tel:${phoneOf(m)}`"
-                      class="w-10 h-10 inline-flex items-center justify-center rounded-xl bg-brand/10 text-brand hover:bg-brand hover:text-white transition-colors"
-                      :aria-label="`اتصال بـ ${nameOf(m)}`"
-                      :title="'اتصال'"
-                    >
+                    <a v-if="phoneOf(m)" :href="`tel:${phoneOf(m)}`" class="d-ibtn t-lapis" :aria-label="`اتصال بـ ${nameOf(m)}`" title="اتصال">
                       <Icon name="phone" class="w-4 h-4" />
                     </a>
-                    <a
-                      v-if="waOf(m)"
-                      :href="waOf(m)"
-                      target="_blank"
-                      rel="noopener"
-                      @click="openLog(m, 'whatsapp')"
-                      class="h-10 inline-flex items-center rounded-xl bg-success/10 text-success hover:bg-success hover:text-white px-3.5 text-xs font-bold transition-colors"
-                    >واتساب</a>
-                    <button
-                      @click="openLog(m, 'call')"
-                      class="h-10 rounded-xl border border-border px-3.5 text-xs font-bold text-navy/70 hover:border-brand hover:text-brand transition-colors"
-                    >سجّل</button>
+                    <a v-if="waOf(m)" :href="waOf(m)" target="_blank" rel="noopener" @click="openLog(m, 'whatsapp')" class="d-ibtn t-aqua">واتساب</a>
+                    <button @click="openLog(m, 'call')" class="d-ibtn d-ibtn-line">سجّل</button>
                   </div>
                 </div>
               </li>
             </ul>
 
             <div v-if="hiddenCount > 0" class="px-5 sm:px-6 pb-5 -mt-1">
-              <router-link
-                :to="activeTab === 'followup' ? '/followups' : '/attendance-report'"
-                class="text-sm font-medium text-navy/60 hover:text-brand transition-colors"
-              >
+              <router-link :to="activeTab === 'followup' ? '/followups' : '/attendance-report'" class="d-muted text-sm font-semibold hover:underline">
                 و {{ hiddenCount }} كمان…
               </router-link>
             </div>
           </div>
 
-          <!-- أعياد الميلاد -->
-          <div class="lg:col-span-2 rounded-3xl border border-border bg-card p-5 sm:p-6">
+          <div class="d-card lg:col-span-5 p-5 sm:p-6">
             <div class="flex items-center justify-between gap-2 mb-4">
-              <h2 class="text-lg font-extrabold text-navy">أعياد ميلاد {{ currentMonthLabel }}</h2>
+              <h2 class="text-xl font-extrabold">أعياد ميلاد {{ currentMonthLabel }}</h2>
               <div class="flex items-center gap-1">
-                <button
-                  @click="selectedMonth = selectedMonth > 1 ? selectedMonth - 1 : 12"
-                  class="rounded-xl p-2 text-navy/50 hover:bg-gold/15 hover:text-gold transition-colors"
-                  aria-label="الشهر السابق"
-                >
+                <button @click="selectedMonth = selectedMonth > 1 ? selectedMonth - 1 : 12" class="d-sq" aria-label="الشهر السابق">
                   <Icon name="chevron" class="w-4 h-4 rotate-180" />
                 </button>
-                <button
-                  @click="selectedMonth = selectedMonth < 12 ? selectedMonth + 1 : 1"
-                  class="rounded-xl p-2 text-navy/50 hover:bg-gold/15 hover:text-gold transition-colors"
-                  aria-label="الشهر التالي"
-                >
+                <button @click="selectedMonth = selectedMonth < 12 ? selectedMonth + 1 : 1" class="d-sq" aria-label="الشهر التالي">
                   <Icon name="chevron" class="w-4 h-4" />
                 </button>
               </div>
@@ -242,12 +179,8 @@
 
             <div v-if="!birthdaysForMonth.length" class="py-10 text-center">
               <span class="text-4xl">🎂</span>
-              <p class="text-sm text-navy/60 mt-3">مفيش أعياد ميلاد في الشهر ده.</p>
-              <button
-                v-if="selectedMonth !== getCurrentMonth()"
-                @click="selectedMonth = getCurrentMonth()"
-                class="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline"
-              >
+              <p class="d-muted text-sm mt-3">مفيش أعياد ميلاد في الشهر ده.</p>
+              <button v-if="selectedMonth !== getCurrentMonth()" @click="selectedMonth = getCurrentMonth()" class="d-link-text mt-3">
                 <Icon name="refresh" class="w-4 h-4" />
                 الرجوع للشهر الحالي
               </button>
@@ -262,43 +195,32 @@
         <!-- كل الأقسام -->
         <section>
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
-            <h2 class="text-xl font-extrabold text-navy">كل الأقسام</h2>
+            <h2 class="text-2xl font-extrabold">كل الأقسام</h2>
             <label class="relative block sm:w-80">
               <span class="sr-only">ابحث في الأقسام</span>
-              <Icon name="search" class="absolute top-1/2 -translate-y-1/2 start-4 w-4 h-4 text-navy/40 pointer-events-none" />
-              <input
-                v-model="query"
-                type="search"
-                placeholder="ابحث في الأقسام…"
-                class="w-full rounded-2xl border border-border bg-card ps-11 pe-4 py-3 text-sm text-navy placeholder:text-navy/40 focus:outline-none focus:ring-2 focus:ring-brand/40 focus:border-brand/50 transition"
-              />
+              <Icon name="search" class="d-muted absolute top-1/2 -translate-y-1/2 start-4 w-4 h-4 pointer-events-none" />
+              <input v-model="query" type="search" placeholder="ابحث في الأقسام…" class="d-input" />
             </label>
           </div>
 
-          <div v-if="!filteredGroups.length" class="rounded-2xl border border-dashed border-border py-12 text-center">
-            <p class="text-sm text-navy/60">مفيش قسم بالاسم ده. جرّب كلمة تانية.</p>
-          </div>
+          <div v-if="!filteredGroups.length" class="d-empty">مفيش قسم بالاسم ده. جرّب كلمة تانية.</div>
 
-          <div v-for="group in filteredGroups" :key="group.title" class="mb-7 last:mb-0">
-            <h3 class="text-sm font-bold text-navy/55 mb-3 px-1">{{ group.title }}</h3>
+          <div v-for="(group, gi) in filteredGroups" :key="group.title" class="mb-7 last:mb-0">
+            <h3 class="d-muted text-sm font-extrabold mb-3 px-1">{{ group.title }}</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               <router-link
                 v-for="l in group.items"
                 :key="l.to"
                 :to="l.to"
-                class="group relative flex items-center gap-3.5 rounded-2xl border border-border bg-card px-4 py-3.5 hover:border-brand/60 hover:shadow-md hover:shadow-brand/5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+                class="d-link"
+                :class="group.title === 'الإدارة' ? 't-saffron' : 't-lapis'"
               >
-                <span class="w-11 h-11 shrink-0 rounded-xl bg-brand/10 text-brand group-hover:bg-brand group-hover:text-white transition-colors flex items-center justify-center">
-                  <Icon :name="l.icon" class="w-5 h-5" />
-                </span>
+                <span class="d-chip"><Icon :name="l.icon" class="w-5 h-5" /></span>
                 <span class="min-w-0 flex-1">
-                  <span class="block text-sm font-bold text-navy">{{ l.label }}</span>
-                  <span class="block text-xs text-navy/55 mt-0.5 truncate">{{ l.desc }}</span>
+                  <span class="block text-sm font-extrabold">{{ l.label }}</span>
+                  <span class="d-muted block text-xs mt-0.5 truncate">{{ l.desc }}</span>
                 </span>
-                <span
-                  v-if="l.badge"
-                  class="min-w-[22px] text-center bg-danger text-white text-[11px] font-bold px-1.5 py-0.5 rounded-full tabular-nums"
-                >{{ l.badge }}</span>
+                <span v-if="l.badge" class="d-badge">{{ l.badge }}</span>
               </router-link>
             </div>
           </div>
@@ -307,71 +229,33 @@
     </div>
 
     <!-- نافذة تسجيل الافتقاد -->
-    <div
-      v-if="logging"
-      class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm p-4"
-      @click.self="logging = null"
-    >
-      <div class="w-full max-w-md rounded-3xl bg-card p-6 shadow-2xl">
-        <h3 class="text-lg font-extrabold text-navy mb-1">تسجيل افتقاد</h3>
-        <p class="text-sm text-navy/60 mb-4">{{ nameOf(logging.member) }}</p>
+    <div v-if="logging" class="d-overlay" @click.self="logging = null">
+      <div class="d-modal">
+        <h3 class="text-xl font-extrabold mb-1">تسجيل افتقاد</h3>
+        <p class="d-muted text-sm mb-5">{{ nameOf(logging.member) }}</p>
 
         <div class="grid grid-cols-2 gap-2 mb-4">
-          <button
-            v-for="r in RESULTS"
-            :key="r"
-            @click="logForm.result = r"
-            class="rounded-xl border px-3 py-3 text-sm font-semibold transition-colors"
-            :class="logForm.result === r ? 'border-brand bg-brand text-white' : 'border-border text-navy/70 hover:border-brand/50'"
-          >{{ r }}</button>
+          <button v-for="r in RESULTS" :key="r" @click="logForm.result = r" class="d-opt" :class="{ on: logForm.result === r }">{{ r }}</button>
         </div>
 
-        <input
-          v-model="logForm.note"
-          maxlength="200"
-          placeholder="ملاحظة (اختياري)"
-          class="w-full rounded-xl border border-border bg-page px-4 py-3 text-sm text-navy mb-3 focus:outline-none focus:ring-2 focus:ring-brand/40"
-        />
-        <p v-if="logError" class="text-sm text-danger mb-3">{{ logError }}</p>
+        <input v-model="logForm.note" maxlength="200" placeholder="ملاحظة (اختياري)" class="d-input !ps-4 mb-3" />
+        <p v-if="logError" class="text-sm font-semibold mb-3" style="color: rgb(var(--coral))">{{ logError }}</p>
 
         <div class="flex gap-2">
-          <button
-            @click="saveLog"
-            :disabled="saving"
-            class="flex-1 rounded-xl bg-brand px-4 py-3 text-sm font-bold text-white disabled:opacity-50"
-          >{{ saving ? 'بيحفظ…' : 'حفظ' }}</button>
-          <button
-            @click="logging = null"
-            class="rounded-xl border border-border px-5 py-3 text-sm font-semibold text-navy/70"
-          >إلغاء</button>
+          <button @click="saveLog" :disabled="saving" class="d-btn-solid flex-1 disabled:opacity-50">{{ saving ? 'بيحفظ…' : 'حفظ' }}</button>
+          <button @click="logging = null" class="d-btn-line">إلغاء</button>
         </div>
       </div>
     </div>
 
     <!-- شريط التنقل السفلي (موبايل) -->
-    <nav
-      class="lg:hidden fixed bottom-0 inset-x-0 z-30 border-t border-border bg-card/90 backdrop-blur-md"
-      style="padding-bottom: env(safe-area-inset-bottom, 0px)"
-      aria-label="التنقل الرئيسي"
-    >
+    <nav class="d-nav lg:hidden" aria-label="التنقل الرئيسي">
       <ul class="grid grid-cols-4 max-w-md mx-auto">
         <li v-for="n in bottomNav" :key="n.to">
-          <router-link
-            :to="n.to"
-            class="relative flex flex-col items-center gap-1 py-2.5 text-[11px] font-semibold transition-colors"
-            :class="isActive(n.to) ? 'text-brand' : 'text-navy/50'"
-          >
-            <span
-              class="w-14 h-8 rounded-full flex items-center justify-center transition-colors"
-              :class="isActive(n.to) ? 'bg-brand/15' : ''"
-            >
-              <Icon :name="n.icon" class="w-5 h-5" />
-            </span>
-            {{ n.label }}
-            <span
-              v-if="n.badge"
-              class="absolute top-1.5 end-3 min-w-[16px] text-center bg-danger text-white text-[9px] font-bold px-1 rounded-full"
-            >{{ n.badge }}</span>
+          <router-link :to="n.to" class="d-nav-item" :class="{ on: isActive(n.to) }">
+            <Icon :name="n.icon" class="w-5 h-5" />
+            <span>{{ n.label }}</span>
+            <span v-if="n.badge" class="d-nav-badge">{{ n.badge }}</span>
           </router-link>
         </li>
       </ul>
@@ -425,7 +309,7 @@ const Icon = {
   },
 }
 
-// خلية إحصائية (جزء من شريط واحد)
+// بطاقة إحصائية
 const Stat = {
   props: {
     label: String,
@@ -435,26 +319,16 @@ const Stat = {
     progress: { type: Number, default: null },
   },
   setup(props) {
-    const text = { default: 'text-navy', ok: 'text-success', danger: 'text-danger', gold: 'text-gold', muted: 'text-navy/40' }
-    const soft = { default: 'bg-brand/10 text-brand', ok: 'bg-success/10 text-success', danger: 'bg-danger/10 text-danger', gold: 'bg-gold/15 text-gold', muted: 'bg-navy/5 text-navy/40' }
-    const bar = { default: 'bg-brand', ok: 'bg-success', danger: 'bg-danger', gold: 'bg-gold', muted: 'bg-navy/30' }
+    const toneClass = { default: 't-lapis', ok: 't-aqua', danger: 't-coral', gold: 't-saffron', muted: 't-muted' }
     return () =>
-      h('div', { class: 'bg-card p-5 sm:p-6' }, [
-        h('div', { class: 'flex items-center justify-between gap-2 mb-4' }, [
-          h('p', { class: 'text-xs sm:text-sm font-medium text-navy/60' }, props.label),
-          props.icon
-            ? h('span', { class: ['w-9 h-9 rounded-xl flex items-center justify-center', soft[props.tone] || soft.default] },
-                [h(Icon, { name: props.icon, class: 'w-[18px] h-[18px]' })])
-            : null,
+      h('div', { class: ['d-stat', toneClass[props.tone] || 't-lapis'] }, [
+        h('div', { class: 'flex items-center justify-between gap-2 mb-5' }, [
+          h('p', { class: 'd-muted text-xs sm:text-sm font-semibold' }, props.label),
+          props.icon ? h('span', { class: 'd-chip !w-9 !h-9' }, [h(Icon, { name: props.icon, class: 'w-[18px] h-[18px]' })]) : null,
         ]),
-        h('p', { class: ['text-3xl sm:text-4xl font-extrabold tabular-nums leading-none', text[props.tone] || text.default] }, String(props.value)),
+        h('p', { class: 'd-num text-4xl sm:text-5xl font-extrabold tabular-nums leading-none' }, String(props.value)),
         props.progress !== null
-          ? h('div', { class: 'mt-4 h-1.5 rounded-full bg-navy/5 overflow-hidden' }, [
-              h('div', {
-                class: ['h-full rounded-full', bar[props.tone] || bar.default],
-                style: { width: `${Math.min(100, props.progress)}%` },
-              }),
-            ])
+          ? h('div', { class: 'd-bar mt-5' }, [h('i', { style: { width: `${Math.min(100, props.progress)}%` } })])
           : null,
       ])
   },
@@ -692,3 +566,135 @@ async function loadData() {
 
 onMounted(loadData)
 </script>
+
+<style>
+/* ============================================================
+   لوحة الألوان: حبر عميق + لازورد + زعفران ذهبي + أكوا + مرجاني
+   (مستقلة عن ألوان Tailwind القديمة، وبتدعم الدارك مود)
+   ============================================================ */
+.dash {
+  --hero: 11 27 58;
+  --lapis: 47 91 255;
+  --aqua: 14 165 146;
+  --saffron: 245 176 36;
+  --coral: 234 84 85;
+  --page: 243 246 252;
+  --card: 255 255 255;
+  --line: 226 232 243;
+  --text: 14 27 51;
+  --muted: 99 112 140;
+  background: rgb(var(--page));
+  color: rgb(var(--text));
+}
+:is(.dark, [data-theme='dark']) .dash {
+  --hero: 20 36 84;
+  --lapis: 125 154 255;
+  --aqua: 45 212 191;
+  --saffron: 251 191 36;
+  --coral: 255 120 120;
+  --page: 8 14 30;
+  --card: 15 25 50;
+  --line: 33 47 84;
+  --text: 232 238 251;
+  --muted: 142 158 192;
+}
+
+/* ألوان الدرجات */
+.dash .t-lapis { --tone: var(--lapis); }
+.dash .t-aqua { --tone: var(--aqua); }
+.dash .t-saffron { --tone: var(--saffron); }
+.dash .t-coral { --tone: var(--coral); }
+.dash .t-muted { --tone: var(--muted); }
+
+.dash .d-muted { color: rgb(var(--muted)); }
+.dash .d-card { background: rgb(var(--card)); border: 1px solid rgb(var(--line)); border-radius: 1.75rem; }
+.dash .d-skel { background: rgb(var(--line) / 0.6); border-radius: 1.75rem; }
+.dash .d-empty { border: 1px dashed rgb(var(--line)); border-radius: 1.25rem; padding: 3rem 1rem; text-align: center; color: rgb(var(--muted)); font-size: 0.875rem; }
+
+/* الشعار */
+.dash .d-logo { width: 2.5rem; height: 2.5rem; border-radius: 0.9rem; display: grid; place-items: center; background: rgb(var(--hero)); color: rgb(var(--saffron)); flex-shrink: 0; }
+
+/* الهيرو */
+.dash .d-hero {
+  position: relative; overflow: hidden; border-radius: 2rem; color: #fff;
+  background:
+    radial-gradient(55% 90% at 100% 0%, rgb(47 91 255 / 0.55), transparent 62%),
+    radial-gradient(50% 80% at 0% 100%, rgb(20 184 166 / 0.35), transparent 62%),
+    rgb(var(--hero));
+}
+.dash .d-pill { display: inline-flex; align-items: center; padding: 0.35rem 0.9rem; border-radius: 99px; font-size: 0.75rem; font-weight: 700; background: rgb(255 255 255 / 0.12); border: 1px solid rgb(255 255 255 / 0.18); }
+
+/* الأزرار */
+.dash .d-btn-gold, .dash .d-btn-glass, .dash .d-btn-solid, .dash .d-btn-line {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  border-radius: 1rem; font-size: 0.875rem; font-weight: 800; padding: 0.85rem 1.6rem;
+  transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+.dash .d-btn-gold { background: rgb(var(--saffron)); color: #231703; box-shadow: 0 10px 24px -10px rgb(245 176 36 / 0.7); }
+.dash .d-btn-gold:hover { transform: translateY(-2px); }
+.dash .d-btn-glass { background: rgb(255 255 255 / 0.1); border: 1px solid rgb(255 255 255 / 0.25); color: #fff; }
+.dash .d-btn-glass:hover { background: rgb(255 255 255 / 0.2); }
+.dash .d-btn-solid { background: rgb(var(--hero)); color: #fff; }
+.dash .d-btn-solid:hover { transform: translateY(-1px); }
+.dash .d-btn-line { border: 1px solid rgb(var(--line)); color: rgb(var(--muted)); }
+.dash .d-ghost-btn { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.55rem 0.8rem; border-radius: 0.9rem; font-size: 0.875rem; font-weight: 700; color: rgb(var(--muted)); transition: background-color 0.15s, color 0.15s; }
+.dash .d-ghost-btn:hover { background: rgb(var(--coral) / 0.12); color: rgb(var(--coral)); }
+.dash .d-sq { width: 2.25rem; height: 2.25rem; border-radius: 0.8rem; display: grid; place-items: center; color: rgb(var(--muted)); border: 1px solid rgb(var(--line)); transition: all 0.15s; }
+.dash .d-sq:hover { color: rgb(var(--saffron)); border-color: rgb(var(--saffron) / 0.6); }
+.dash .d-link-text { display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.875rem; font-weight: 800; color: rgb(var(--lapis)); }
+.dash .d-link-text:hover { text-decoration: underline; }
+
+/* بطاقة إحصائية */
+.dash .d-stat { position: relative; overflow: hidden; background: rgb(var(--card)); border: 1px solid rgb(var(--line)); border-radius: 1.75rem; padding: 1.25rem; }
+.dash .d-stat::before { content: ''; position: absolute; inset-inline: 0; top: 0; height: 3px; background: rgb(var(--tone)); opacity: 0.9; }
+.dash .d-stat .d-num { color: rgb(var(--tone)); }
+.dash .d-chip { width: 2.75rem; height: 2.75rem; border-radius: 0.9rem; display: grid; place-items: center; flex-shrink: 0; background: rgb(var(--tone) / 0.14); color: rgb(var(--tone)); transition: background-color 0.15s, color 0.15s; }
+.dash .d-bar { height: 6px; border-radius: 99px; background: rgb(var(--line)); overflow: hidden; }
+.dash .d-bar > i { display: block; height: 100%; border-radius: inherit; background: rgb(var(--tone)); }
+
+/* تنبيه */
+.dash .d-alert { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; border-radius: 1.1rem; padding: 0.8rem 1rem; font-size: 0.875rem; background: rgb(var(--coral) / 0.12); border: 1px solid rgb(var(--coral) / 0.3); }
+
+/* التبويبات */
+.dash .d-tabs { display: inline-flex; padding: 4px; border-radius: 1.1rem; background: rgb(var(--page)); border: 1px solid rgb(var(--line)); }
+.dash .d-tab { padding: 0.55rem 1.1rem; border-radius: 0.85rem; font-size: 0.875rem; font-weight: 800; color: rgb(var(--muted)); transition: all 0.15s; }
+.dash .d-tab[aria-selected='true'] { background: rgb(var(--hero)); color: #fff; }
+
+/* صفوف القايمة */
+.dash .d-row { display: flex; align-items: center; gap: 0.85rem; padding: 0.7rem 0.6rem; border-radius: 1.1rem; transition: background-color 0.15s; }
+.dash .d-row:hover { background: rgb(var(--page)); }
+.dash .d-avatar { width: 2.75rem; height: 2.75rem; border-radius: 1rem; display: grid; place-items: center; flex-shrink: 0; font-weight: 800; background: rgb(var(--tone) / 0.14); color: rgb(var(--tone)); }
+.dash .d-ibtn { height: 2.5rem; min-width: 2.5rem; padding: 0 0.8rem; border-radius: 0.8rem; display: inline-flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 800; background: rgb(var(--tone) / 0.14); color: rgb(var(--tone)); transition: all 0.15s; }
+.dash .d-ibtn:hover { background: rgb(var(--tone)); color: #fff; }
+.dash .d-ibtn-line { background: transparent; border: 1px solid rgb(var(--line)); color: rgb(var(--muted)); }
+.dash .d-ibtn-line:hover { background: rgb(var(--hero)); border-color: rgb(var(--hero)); color: #fff; }
+
+/* روابط الأقسام */
+.dash .d-link { display: flex; align-items: center; gap: 0.9rem; padding: 0.85rem 1rem; border-radius: 1.25rem; background: rgb(var(--card)); border: 1px solid rgb(var(--line)); transition: transform 0.15s ease, border-color 0.15s, box-shadow 0.15s; }
+.dash .d-link:hover { transform: translateY(-2px); border-color: rgb(var(--tone) / 0.7); box-shadow: 0 12px 28px -16px rgb(var(--tone) / 0.6); }
+.dash .d-link:hover .d-chip { background: rgb(var(--tone)); color: #fff; }
+.dash .d-badge { min-width: 1.4rem; text-align: center; font-size: 0.7rem; font-weight: 800; padding: 0.1rem 0.45rem; border-radius: 99px; background: rgb(var(--coral)); color: #fff; }
+
+/* حقل البحث */
+.dash .d-input { width: 100%; border-radius: 1.1rem; border: 1px solid rgb(var(--line)); background: rgb(var(--card)); color: rgb(var(--text)); padding: 0.8rem 1rem; padding-inline-start: 2.9rem; font-size: 0.875rem; transition: border-color 0.15s, box-shadow 0.15s; }
+.dash .d-input::placeholder { color: rgb(var(--muted)); }
+.dash .d-input:focus { outline: none; border-color: rgb(var(--lapis)); box-shadow: 0 0 0 3px rgb(var(--lapis) / 0.2); }
+
+/* النافذة */
+.dash .d-overlay { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-end; justify-content: center; padding: 1rem; background: rgb(6 12 28 / 0.6); backdrop-filter: blur(6px); }
+@media (min-width: 640px) { .dash .d-overlay { align-items: center; } }
+.dash .d-modal { width: 100%; max-width: 28rem; border-radius: 1.75rem; padding: 1.5rem; background: rgb(var(--card)); border: 1px solid rgb(var(--line)); box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.5); }
+.dash .d-opt { border-radius: 1rem; border: 1px solid rgb(var(--line)); padding: 0.8rem; font-size: 0.875rem; font-weight: 700; color: rgb(var(--muted)); transition: all 0.15s; }
+.dash .d-opt:hover { border-color: rgb(var(--lapis) / 0.6); }
+.dash .d-opt.on { background: rgb(var(--hero)); border-color: rgb(var(--hero)); color: #fff; }
+
+/* شريط التنقل السفلي (عائم) */
+.dash .d-nav { position: fixed; z-index: 30; inset-inline: 0.75rem; bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px)); padding: 0.4rem; border-radius: 1.6rem; background: rgb(11 27 58 / 0.94); backdrop-filter: blur(14px); box-shadow: 0 20px 40px -16px rgb(11 27 58 / 0.7); }
+:is(.dark, [data-theme='dark']) .dash .d-nav { background: rgb(20 36 84 / 0.94); }
+.dash .d-nav-item { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.2rem; padding: 0.55rem 0; border-radius: 1.2rem; font-size: 0.68rem; font-weight: 700; color: rgb(255 255 255 / 0.6); transition: all 0.15s; }
+.dash .d-nav-item.on { color: rgb(var(--saffron)); background: rgb(255 255 255 / 0.1); }
+.dash .d-nav-badge { position: absolute; top: 0.2rem; inset-inline-end: 1.3rem; min-width: 1rem; text-align: center; font-size: 0.6rem; font-weight: 800; padding: 0 0.25rem; border-radius: 99px; background: rgb(var(--coral)); color: #fff; }
+
+.dash a:focus-visible, .dash button:focus-visible, .dash input:focus-visible { outline: 2px solid rgb(var(--lapis)); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .dash * { transition: none !important; } }
+</style>

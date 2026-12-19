@@ -1,57 +1,66 @@
 <template>
-  <div class="min-h-screen bg-page py-8 px-4 pb-24" dir="rtl">
+  <div class="srv min-h-screen px-4 sm:px-6 py-6 sm:py-9 pb-24" dir="rtl">
     <div class="max-w-6xl mx-auto">
 
-      <div class="flex items-center justify-between mb-6 flex-wrap gap-3">
+      <!-- الهيدر -->
+      <header class="flex items-start justify-between gap-4 flex-wrap mb-6">
         <div>
-          <h1 class="text-2xl font-bold text-navy">الخدام</h1>
-          <p class="text-sm text-navy/60 mt-1">إجمالي: {{ servants.length }} خادم</p>
+          <p class="srv-muted text-xs font-semibold mb-1">الفريق</p>
+          <h1 class="text-3xl font-extrabold leading-tight">الخدام</h1>
+          <p class="srv-muted text-sm mt-1">إجمالي {{ servants.length }} خادم</p>
         </div>
-        <div class="flex gap-2 flex-wrap">
-          <router-link to="/servants-activity" class="btn-cancel text-sm">📊 نشاط الخدام</router-link>
-          <router-link to="/servant-attendance" class="btn-cancel text-sm">✓ حضور الخدام</router-link>
-          <button v-if="isAdmin" @click="exportExcel" class="btn-cancel text-sm">تصدير Excel</button>
-          <button @click="openAdd" class="btn-primary text-sm">+ إضافة خادم</button>
-          <router-link to="/" class="btn-cancel text-sm">رجوع</router-link>
+        <div class="flex items-center gap-2 flex-wrap">
+          <router-link to="/servants-activity" class="srv-btn-line">نشاط الخدام</router-link>
+          <router-link to="/servant-attendance" class="srv-btn-line">حضور الخدام</router-link>
+          <button v-if="isAdmin" @click="exportExcel" class="srv-btn-line">تصدير Excel</button>
+          <router-link to="/" class="srv-btn-line">الرئيسية</router-link>
+          <button @click="openAdd" class="srv-btn-solid">
+            <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+            إضافة خادم
+          </button>
         </div>
-      </div>
+      </header>
 
-      <div v-if="successMessage" class="mb-4 rounded-lg bg-success/10 border border-success text-success px-4 py-3 text-sm">
-        {{ successMessage }}
-      </div>
+      <div v-if="successMessage" class="srv-toast" role="status">{{ successMessage }}</div>
 
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
-        <StatCard label="إجمالي" :value="servants.length" color="brand" />
-        <StatCard label="نشط" :value="activeCount" color="success" />
-        <StatCard label="قيد المراجعة" :value="pendingCount" color="gold" />
-        <StatCard v-if="isAdmin" label="متوقف" :value="stoppedCount" color="danger" />
-        <StatCard v-else label="أضفتهم" :value="myAddedCount" color="gold" />
-      </div>
+      <!-- الإحصائيات -->
+      <section class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
+        <StatCard label="إجمالي" :value="servants.length" tone="lapis" />
+        <StatCard label="نشط" :value="activeCount" tone="aqua" />
+        <StatCard label="قيد المراجعة" :value="pendingCount" tone="saffron" />
+        <StatCard v-if="isAdmin" label="متوقف" :value="stoppedCount" tone="coral" />
+        <StatCard v-else label="أضفتهم" :value="myAddedCount" tone="saffron" />
+      </section>
 
-      <div class="card mb-4 grid grid-cols-1 md:grid-cols-3 gap-3">
-        <input v-model.trim="search" type="text" class="input" placeholder="ابحث بالاسم أو البريد..." />
-        <select v-model="filterStatus" class="input">
+      <!-- الفلاتر -->
+      <div class="srv-card p-3 sm:p-4 mb-5 grid grid-cols-1 md:grid-cols-3 gap-3">
+        <label class="relative block">
+          <span class="sr-only">بحث</span>
+          <svg viewBox="0 0 24 24" class="srv-muted absolute top-1/2 -translate-y-1/2 start-3.5 w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.35-4.35" /></svg>
+          <input v-model.trim="search" type="text" class="srv-input srv-input-search" placeholder="ابحث بالاسم أو البريد…" />
+        </label>
+        <select v-model="filterStatus" class="srv-input">
           <option value="">كل الحالات</option>
-          <option value="active">🟢 نشط</option>
-          <option value="pending">⏳ قيد المراجعة</option>
-          <option value="inactive">⚪ معطّل</option>
-          <option value="rejected">❌ مرفوض</option>
-          <option value="on_leave">🟡 إجازة</option>
-          <option value="stopped">🔴 متوقف</option>
+          <option value="active">نشط</option>
+          <option value="pending">قيد المراجعة</option>
+          <option value="inactive">معطّل</option>
+          <option value="rejected">مرفوض</option>
+          <option value="on_leave">إجازة</option>
+          <option value="stopped">متوقف</option>
         </select>
-        <select v-model="filterRole" class="input">
+        <select v-model="filterRole" class="srv-input">
           <option value="">كل الأدوار</option>
-          <option value="admin">👑 أدمن</option>
-          <option value="group_leader">⭐ ليدر</option>
-          <option value="co_servant">🧑‍🏫 مساعد</option>
-          <option value="servant">🧑‍🏫 خادم</option>
-          <option value="reader">📖 مسجل قراءات</option>
+          <option value="admin">أدمن</option>
+          <option value="group_leader">ليدر</option>
+          <option value="co_servant">مساعد</option>
+          <option value="servant">خادم</option>
+          <option value="reader">مسجل قراءات</option>
         </select>
       </div>
 
       <SkeletonCard v-if="loading" :count="6" />
 
-      <div v-else-if="filtered.length === 0" class="card">
+      <div v-else-if="filtered.length === 0" class="srv-card">
         <EmptyState
           icon="👤"
           :title="servants.length === 0 ? 'مفيش خدامين' : 'لا توجد نتائج مطابقة'"
@@ -59,83 +68,76 @@
           tone="brand"
         >
           <template #actions>
-            <button @click="openAdd" class="btn-primary">+ إضافة خادم</button>
+            <button @click="openAdd" class="srv-btn-solid">إضافة خادم</button>
           </template>
         </EmptyState>
       </div>
 
+      <!-- كروت الخدام -->
       <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <div v-for="s in filtered" :key="s.id" class="card hover:border-brand transition">
-          <div class="flex items-start gap-3 mb-3">
-            <div class="w-12 h-12 rounded-xl flex items-center justify-center text-xl font-bold" :class="roleColor(s.role).bg + ' ' + roleColor(s.role).text">
-              {{ s.name.charAt(0) }}
-            </div>
+        <article v-for="s in filtered" :key="s.id" class="srv-card srv-person" :class="'t-' + roleTone(s.role)">
+          <div class="flex items-start gap-3.5 mb-4">
+            <span class="srv-avatar">{{ (s.name || '?').charAt(0) }}</span>
             <div class="flex-1 min-w-0">
-              <h2 class="font-semibold text-navy truncate">{{ s.name }}</h2>
-              <p class="text-xs text-navy/60 truncate" dir="ltr">{{ s.email }}</p>
+              <h2 class="font-extrabold truncate">{{ s.name }}</h2>
+              <p class="srv-muted text-xs truncate mt-0.5" dir="ltr">{{ s.email }}</p>
             </div>
           </div>
 
-          <div class="flex flex-wrap gap-1 mb-3">
-            <span class="text-[10px] px-2 py-0.5 rounded-full font-medium" :class="statusColor(s.status).bg + ' ' + statusColor(s.status).text">
-              {{ statusColor(s.status).icon }} {{ statusColor(s.status).label }}
+          <div class="flex flex-wrap gap-1.5 mb-4">
+            <span class="srv-pill" :class="'t-' + statusInfo(s.status).tone">
+              <i class="srv-dot"></i>{{ statusInfo(s.status).label }}
             </span>
-            <span class="text-[10px] px-2 py-0.5 rounded-full font-medium" :class="roleColor(s.role).bg + ' ' + roleColor(s.role).text">
-              {{ roleLabel(s.role) }}
-            </span>
-            <span v-if="s.id === myId" class="text-[10px] px-2 py-0.5 rounded-full font-medium bg-brand/10 text-brand">(أنت)</span>
+            <span class="srv-pill" :class="'t-' + roleTone(s.role)">{{ roleName(s.role) }}</span>
+            <span v-if="s.id === myId" class="srv-pill t-lapis">أنت</span>
           </div>
 
-          <div class="text-xs text-navy/60 space-y-1 mb-3">
+          <div class="srv-muted text-xs space-y-1.5 mb-4">
             <p v-if="s.phone">📱 <span dir="ltr">{{ s.phone }}</span></p>
             <p v-if="s.joined_at">📅 انضم {{ formatDate(s.joined_at) }}</p>
-            <p v-if="s.added_by_name" class="text-navy/40">👤 أضافه: {{ s.added_by_name }}</p>
+            <p v-if="s.added_by_name">👤 أضافه: {{ s.added_by_name }}</p>
           </div>
 
-          <div class="flex gap-1 justify-end flex-wrap">
-            <!-- ✅ تقييم -->
+          <div class="flex gap-1.5 justify-end flex-wrap pt-3 srv-top-line">
             <router-link
               v-if="s.role !== 'reader' && s.status === 'active'"
               :to="`/servant-evaluation?servant=${s.id}`"
-              class="text-gold text-xs hover:bg-gold/10 px-2 py-1 rounded"
+              class="srv-act t-saffron"
               title="تقييم الخادم"
-            >
-              ⭐ تقييم
-            </router-link>
-
-            <router-link v-if="s.role !== 'reader' && isAdmin" :to="`/servants/${s.id}`" class="text-brand text-xs hover:bg-brand/10 px-2 py-1 rounded">عرض</router-link>
-            <button v-if="canEdit(s)" @click="openEdit(s)" class="text-gold text-xs hover:bg-gold/10 px-2 py-1 rounded">تعديل</button>
-            <button v-if="isAdmin" @click="remove(s.id, s.name)" class="text-danger text-xs hover:bg-danger/10 px-2 py-1 rounded">حذف</button>
-            <button v-if="isAdmin && s.status === 'pending'" @click="approve(s.id)" class="text-success text-xs hover:bg-success/10 px-2 py-1 rounded">موافقة</button>
-            <button v-if="isAdmin && s.status === 'pending'" @click="reject(s.id)" class="text-danger text-xs hover:bg-danger/10 px-2 py-1 rounded">رفض</button>
+            >تقييم</router-link>
+            <router-link v-if="s.role !== 'reader' && isAdmin" :to="`/servants/${s.id}`" class="srv-act t-lapis">عرض</router-link>
+            <button v-if="canEdit(s)" @click="openEdit(s)" class="srv-act t-saffron">تعديل</button>
+            <button v-if="isAdmin && s.status === 'pending'" @click="approve(s.id)" class="srv-act t-aqua">موافقة</button>
+            <button v-if="isAdmin && s.status === 'pending'" @click="reject(s.id)" class="srv-act t-coral">رفض</button>
+            <button v-if="isAdmin" @click="remove(s.id, s.name)" class="srv-act t-coral">حذف</button>
           </div>
-        </div>
+        </article>
       </div>
     </div>
 
-    <!-- Modal -->
-    <div v-if="showModal" class="fixed inset-0 bg-black/50 flex items-center justify-center px-4 z-50 overflow-y-auto">
-      <div class="bg-card rounded-xl shadow-lg w-full max-w-lg p-6 my-8 border border-border">
-        <h2 class="text-lg font-semibold text-navy mb-4">{{ editingId ? 'تعديل خادم' : 'إضافة خادم جديد' }}</h2>
-        <form @submit.prevent="save" class="space-y-3">
+    <!-- نافذة الإضافة / التعديل -->
+    <div v-if="showModal" class="srv-overlay" @click.self="showModal = false">
+      <div class="srv-modal">
+        <h2 class="text-xl font-extrabold mb-4">{{ editingId ? 'تعديل خادم' : 'إضافة خادم جديد' }}</h2>
+        <form @submit.prevent="save" class="space-y-3.5">
           <div>
-            <label class="block text-sm font-medium mb-1 text-navy">الاسم <span class="text-danger">*</span></label>
-            <input v-model.trim="form.name" class="input" :class="{ 'input-error': errors.name }" />
-            <p v-if="errors.name" class="error-text">{{ errors.name }}</p>
+            <label class="srv-label">الاسم <span class="srv-req">*</span></label>
+            <input v-model.trim="form.name" class="srv-input" :class="{ 'srv-err': errors.name }" />
+            <p v-if="errors.name" class="srv-err-text">{{ errors.name }}</p>
           </div>
           <div>
-            <label class="block text-sm font-medium mb-1 text-navy">البريد <span class="text-danger">*</span></label>
-            <input v-model.trim="form.email" type="email" class="input" :class="{ 'input-error': errors.email }" dir="ltr" />
-            <p v-if="errors.email" class="error-text">{{ errors.email }}</p>
+            <label class="srv-label">البريد <span class="srv-req">*</span></label>
+            <input v-model.trim="form.email" type="email" class="srv-input" :class="{ 'srv-err': errors.email }" dir="ltr" />
+            <p v-if="errors.email" class="srv-err-text">{{ errors.email }}</p>
           </div>
           <div>
-            <label class="block text-sm font-medium mb-1 text-navy">رقم التليفون</label>
-            <input v-model.trim="form.phone" type="tel" class="input" dir="ltr" />
+            <label class="srv-label">رقم التليفون</label>
+            <input v-model.trim="form.phone" type="tel" class="srv-input" dir="ltr" />
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-sm font-medium mb-1 text-navy">الدور</label>
-              <select v-model="form.role" class="input" :disabled="!isAdmin">
+              <label class="srv-label">الدور</label>
+              <select v-model="form.role" class="srv-input" :disabled="!isAdmin">
                 <option value="servant">خادم</option>
                 <option v-if="isAdmin" value="co_servant">مساعد</option>
                 <option v-if="isAdmin" value="reader">مسجل قراءات</option>
@@ -144,8 +146,8 @@
               </select>
             </div>
             <div v-if="isAdmin">
-              <label class="block text-sm font-medium mb-1 text-navy">الحالة</label>
-              <select v-model="form.status" class="input">
+              <label class="srv-label">الحالة</label>
+              <select v-model="form.status" class="srv-input">
                 <option value="active">نشط</option>
                 <option value="inactive">معطّل</option>
                 <option value="on_leave">إجازة</option>
@@ -154,16 +156,16 @@
             </div>
           </div>
           <div v-if="!editingId">
-            <label class="block text-sm font-medium mb-1 text-navy">كلمة المرور <span class="text-danger">*</span></label>
-            <input v-model="form.password" type="password" class="input" :class="{ 'input-error': errors.password }" />
-            <p v-if="errors.password" class="error-text">{{ errors.password }}</p>
+            <label class="srv-label">كلمة المرور <span class="srv-req">*</span></label>
+            <input v-model="form.password" type="password" class="srv-input" :class="{ 'srv-err': errors.password }" />
+            <p v-if="errors.password" class="srv-err-text">{{ errors.password }}</p>
           </div>
-          <div v-if="!isAdmin" class="text-xs text-gold bg-gold/10 rounded-lg p-2">
-            ⚠️ الخادم اللي هتضيفه هيفضل "قيد المراجعة" لحد ما الأدمن يوافق عليه.
+          <div v-if="!isAdmin" class="srv-note">
+            الخادم اللي هتضيفه هيفضل "قيد المراجعة" لحد ما الأدمن يوافق عليه.
           </div>
           <div class="flex justify-end gap-2 pt-2">
-            <button type="button" @click="showModal = false" class="btn-cancel">إلغاء</button>
-            <button type="submit" :disabled="saving" class="btn-success">{{ saving ? '...' : (editingId ? 'حفظ' : 'إضافة') }}</button>
+            <button type="button" @click="showModal = false" class="srv-btn-line">إلغاء</button>
+            <button type="submit" :disabled="saving" class="srv-btn-solid disabled:opacity-50">{{ saving ? '…' : (editingId ? 'حفظ' : 'إضافة') }}</button>
           </div>
         </form>
       </div>
@@ -172,25 +174,22 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted, h } from 'vue'
 import * as XLSX from 'xlsx'
 import api from '../api/client'
 import SkeletonCard from '../components/SkeletonCard.vue'
 import EmptyState from '../components/EmptyState.vue'
 
+// بطاقة إحصائية
 const StatCard = {
-  props: ['label', 'value', 'color'],
-  template: `
-    <div class="card">
-      <p class="text-xs text-navy/50 mb-1">{{ label }}</p>
-      <p class="text-2xl font-bold" :class="{
-        'text-success': color === 'success',
-        'text-gold': color === 'gold',
-        'text-danger': color === 'danger',
-        'text-brand': !color || color === 'brand'
-      }">{{ value }}</p>
-    </div>
-  `,
+  props: ['label', 'value', 'tone'],
+  setup(props) {
+    return () =>
+      h('div', { class: ['srv-stat', 't-' + (props.tone || 'lapis')] }, [
+        h('p', { class: 'srv-muted text-xs font-semibold mb-2' }, props.label),
+        h('p', { class: 'srv-num text-3xl font-extrabold tabular-nums leading-none' }, String(props.value)),
+      ])
+  },
 }
 
 const me = JSON.parse(localStorage.getItem('user') || '{}')
@@ -231,25 +230,23 @@ function canEdit(s) {
   return s.added_by === myEmail && s.status === 'pending'
 }
 
-function statusColor(status) {
+function statusInfo(status) {
   return {
-    active: { bg: 'bg-success/10', text: 'text-success', label: 'نشط', icon: '🟢' },
-    on_leave: { bg: 'bg-gold/20', text: 'text-gold', label: 'إجازة', icon: '🟡' },
-    stopped: { bg: 'bg-danger/10', text: 'text-danger', label: 'متوقف', icon: '🔴' },
-    inactive: { bg: 'bg-navy/10', text: 'text-navy/60', label: 'معطّل', icon: '⚪' },
-    pending: { bg: 'bg-gold/20', text: 'text-gold', label: 'قيد المراجعة', icon: '⏳' },
-    rejected: { bg: 'bg-danger/10', text: 'text-danger', label: 'مرفوض', icon: '❌' },
-  }[status] || { bg: 'bg-page', text: 'text-navy', label: status, icon: '—' }
+    active: { tone: 'aqua', label: 'نشط' },
+    on_leave: { tone: 'saffron', label: 'إجازة' },
+    stopped: { tone: 'coral', label: 'متوقف' },
+    inactive: { tone: 'muted', label: 'معطّل' },
+    pending: { tone: 'saffron', label: 'قيد المراجعة' },
+    rejected: { tone: 'coral', label: 'مرفوض' },
+  }[status] || { tone: 'muted', label: status }
 }
 
-function roleColor(role) {
-  return {
-    admin: { bg: 'bg-gold/20', text: 'text-gold' },
-    group_leader: { bg: 'bg-brand/10', text: 'text-brand' },
-    co_servant: { bg: 'bg-navy/10', text: 'text-navy' },
-    servant: { bg: 'bg-success/10', text: 'text-success' },
-    reader: { bg: 'bg-gold/20', text: 'text-gold' },
-  }[role] || { bg: 'bg-page', text: 'text-navy' }
+function roleTone(role) {
+  return { admin: 'saffron', group_leader: 'lapis', co_servant: 'muted', servant: 'aqua', reader: 'saffron' }[role] || 'muted'
+}
+
+function roleName(role) {
+  return { admin: 'أدمن', group_leader: 'ليدر', co_servant: 'مساعد', servant: 'خادم', reader: 'مسجل قراءات' }[role] || role
 }
 
 function roleLabel(role) {
@@ -352,7 +349,7 @@ async function reject(id) {
 function exportExcel() {
   const rows = filtered.value.map((s) => ({
     'الاسم': s.name, 'البريد': s.email, 'التليفون': s.phone || '',
-    'الدور': roleLabel(s.role), 'الحالة': statusColor(s.status).label,
+    'الدور': roleLabel(s.role), 'الحالة': statusInfo(s.status).label,
     'مضاف بواسطة': s.added_by_name || '',
   }))
   const ws = XLSX.utils.json_to_sheet(rows)
@@ -375,3 +372,60 @@ async function loadData() {
 
 onMounted(loadData)
 </script>
+
+<style>
+/* نفس هوية الداشبورد: حبر + لازورد + زعفران + أكوا + مرجاني (بدرجات هادية) */
+.srv {
+  --hero: 11 27 58; --lapis: 47 91 255; --aqua: 14 165 146; --saffron: 232 163 23; --coral: 226 85 88;
+  --page: 243 246 252; --card: 255 255 255; --line: 228 233 243; --text: 14 27 51; --muted: 99 112 140;
+  background: rgb(var(--page)); color: rgb(var(--text));
+}
+:is(.dark, [data-theme='dark']) .srv {
+  --hero: 20 36 84; --lapis: 125 154 255; --aqua: 45 212 191; --saffron: 251 191 36; --coral: 255 120 120;
+  --page: 8 14 30; --card: 15 25 50; --line: 33 47 84; --text: 232 238 251; --muted: 142 158 192;
+}
+.srv .t-lapis { --tone: var(--lapis); }
+.srv .t-aqua { --tone: var(--aqua); }
+.srv .t-saffron { --tone: var(--saffron); }
+.srv .t-coral { --tone: var(--coral); }
+.srv .t-muted { --tone: var(--muted); }
+.srv .srv-muted { color: rgb(var(--muted)); }
+.srv .srv-card { background: rgb(var(--card)); border: 1px solid rgb(var(--line)); border-radius: 1.5rem; padding: 1.1rem; }
+.srv .srv-card.srv-person { padding: 1.25rem; transition: transform 0.15s ease, border-color 0.15s, box-shadow 0.15s; }
+.srv .srv-card.srv-person:hover { transform: translateY(-2px); border-color: rgb(var(--tone) / 0.6); box-shadow: 0 14px 30px -18px rgb(var(--tone) / 0.7); }
+.srv .srv-top-line { border-top: 1px solid rgb(var(--line)); }
+
+.srv .srv-stat { position: relative; overflow: hidden; background: rgb(var(--card)); border: 1px solid rgb(var(--line)); border-radius: 1.5rem; padding: 1.1rem 1.2rem; }
+.srv .srv-stat::before { content: ''; position: absolute; inset-inline: 0; top: 0; height: 3px; background: rgb(var(--tone)); }
+.srv .srv-num { color: rgb(var(--tone)); }
+
+.srv .srv-avatar { width: 3rem; height: 3rem; border-radius: 1rem; display: grid; place-items: center; flex-shrink: 0; font-size: 1.2rem; font-weight: 800; background: rgb(var(--tone) / 0.14); color: rgb(var(--tone)); }
+.srv .srv-pill { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.2rem 0.65rem; border-radius: 99px; font-size: 0.7rem; font-weight: 800; background: rgb(var(--tone) / 0.13); color: rgb(var(--tone)); }
+.srv .srv-dot { width: 6px; height: 6px; border-radius: 99px; background: currentColor; }
+.srv .srv-act { padding: 0.35rem 0.8rem; border-radius: 0.75rem; font-size: 0.75rem; font-weight: 800; background: rgb(var(--tone) / 0.12); color: rgb(var(--tone)); transition: all 0.15s; }
+.srv .srv-act:hover { background: rgb(var(--tone)); color: #fff; }
+
+.srv .srv-btn-solid, .srv .srv-btn-line { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; border-radius: 0.95rem; font-size: 0.85rem; font-weight: 800; padding: 0.65rem 1.15rem; transition: all 0.15s; }
+.srv .srv-btn-solid { background: rgb(var(--hero)); color: #fff; }
+.srv .srv-btn-solid:hover { transform: translateY(-1px); box-shadow: 0 10px 22px -12px rgb(var(--hero) / 0.8); }
+.srv .srv-btn-line { border: 1px solid rgb(var(--line)); color: rgb(var(--muted)); background: rgb(var(--card)); }
+.srv .srv-btn-line:hover { color: rgb(var(--lapis)); border-color: rgb(var(--lapis) / 0.6); }
+
+.srv .srv-input { width: 100%; border-radius: 1rem; border: 1px solid rgb(var(--line)); background: rgb(var(--card)); color: rgb(var(--text)); padding: 0.7rem 0.95rem; font-size: 0.875rem; transition: border-color 0.15s, box-shadow 0.15s; }
+.srv .srv-input-search { padding-inline-start: 2.6rem; }
+.srv .srv-input::placeholder { color: rgb(var(--muted)); }
+.srv .srv-input:focus { outline: none; border-color: rgb(var(--lapis)); box-shadow: 0 0 0 3px rgb(var(--lapis) / 0.18); }
+.srv .srv-input.srv-err { border-color: rgb(var(--coral)); }
+.srv .srv-input:disabled { opacity: 0.6; }
+.srv .srv-label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.35rem; }
+.srv .srv-req { color: rgb(var(--coral)); }
+.srv .srv-err-text { color: rgb(var(--coral)); font-size: 0.75rem; margin-top: 0.25rem; }
+.srv .srv-note { font-size: 0.8rem; border-radius: 1rem; padding: 0.7rem 0.9rem; background: rgb(var(--saffron) / 0.14); border: 1px solid rgb(var(--saffron) / 0.35); }
+.srv .srv-toast { margin-bottom: 1rem; border-radius: 1rem; padding: 0.75rem 1rem; font-size: 0.875rem; font-weight: 700; background: rgb(var(--aqua) / 0.13); border: 1px solid rgb(var(--aqua) / 0.4); color: rgb(var(--aqua)); }
+
+.srv .srv-overlay { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 1rem; overflow-y: auto; background: rgb(6 12 28 / 0.6); backdrop-filter: blur(6px); }
+.srv .srv-modal { width: 100%; max-width: 32rem; margin: 2rem 0; border-radius: 1.75rem; padding: 1.5rem; background: rgb(var(--card)); border: 1px solid rgb(var(--line)); box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.5); }
+
+.srv a:focus-visible, .srv button:focus-visible, .srv input:focus-visible, .srv select:focus-visible { outline: 2px solid rgb(var(--lapis)); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .srv * { transition: none !important; } }
+</style>
